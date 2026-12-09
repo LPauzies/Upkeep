@@ -610,6 +610,7 @@ html[data-upkeep-active="true"] .wr-plate button[data-zone-anchor="my-graveyard"
  * ============================================================================ */
 
 html[data-upkeep-active="true"] aside.wr-rail-left [aria-label="Pending actions"] {
+  flex: 1 1 0% !important;
   padding: 0 6px 6px !important;
   min-height: 0 !important;
   display: flex !important;
@@ -1329,7 +1330,8 @@ html[data-upkeep-active="true"][data-upkeep-stack-anchor="true"] [data-upkeep-pa
  * Endstep's native dialog scrim (--es-z-dlg-scrim: 39 in-game, 191 in kitAboveGame/Sideboarding),
  * so floating Stack always sits above docked Game Log and modals always sit above everything. */
 
-html[data-upkeep-active="true"] [data-gamelog-panel] {
+html[data-upkeep-active="true"] [data-gamelog-panel],
+html[data-upkeep-active="true"] [data-zone="gamelog-display"]:not([data-gamelog-panel] *) {
   background: var(--upkeep-bg-surface) !important;
   border: 1px solid var(--upkeep-gold-soft) !important;
   border-radius: 0 !important;
@@ -1338,7 +1340,8 @@ html[data-upkeep-active="true"] [data-gamelog-panel] {
   overflow: visible !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-logs-docked="true"] [data-gamelog-panel] {
+html[data-upkeep-active="true"][data-upkeep-logs-docked="true"] [data-gamelog-panel],
+html[data-upkeep-active="true"][data-upkeep-logs-docked="true"] [data-zone="gamelog-display"]:not([data-gamelog-panel] *) {
   position: fixed !important;
   inset: auto !important;
   left: var(--upkeep-log-left, 6px) !important;
@@ -1357,7 +1360,8 @@ html[data-upkeep-active="true"][data-upkeep-logs-docked="true"] [data-gamelog-pa
   transition: none !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-logs-docked="true"][data-upkeep-log-squeezed="true"] [data-gamelog-panel] {
+html[data-upkeep-active="true"][data-upkeep-logs-docked="true"][data-upkeep-log-squeezed="true"] [data-gamelog-panel],
+html[data-upkeep-active="true"][data-upkeep-logs-docked="true"][data-upkeep-log-squeezed="true"] [data-zone="gamelog-display"]:not([data-gamelog-panel] *) {
   visibility: hidden !important;
   pointer-events: none !important;
 }
@@ -2190,6 +2194,8 @@ html[data-upkeep-active="true"] aside[data-testid="chip-column"] {
 }
 
 html[data-upkeep-active="true"] aside[data-testid="chip-column"] > button[data-testid="reveal-chips-dismiss-all"],
+html[data-upkeep-active="true"] aside[data-testid="chip-column"] button,
+html[data-upkeep-active="true"] aside[data-testid="chip-column"] [role="button"],
 html[data-upkeep-active="true"] aside[data-testid="chip-column"] [data-slot-id]:not([aria-hidden="true"]) [data-testid="notice-chip"] {
   pointer-events: auto !important;
 }
@@ -2198,11 +2204,12 @@ html[data-upkeep-active="true"] .es-al-stack {
   top: var(--upkeep-notices-top, 12px) !important;
   right: var(--upkeep-notices-right, 276px) !important;
   left: auto !important;
+  z-index: 34 !important;
   max-width: min(340px, calc(100vw - var(--upkeep-notices-right, 276px) - 24px)) !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-hide-toasts="true"] #root > div.fixed.pointer-events-none[class*="z-[200]"],
-html[data-upkeep-active="true"][data-upkeep-hide-toasts="true"] div.fixed.bottom-20[class*="z-[200]"],
+html[data-upkeep-active="true"][data-upkeep-hide-toasts="true"] #root > div.fixed.pointer-events-none[class*="z-[200]"]:not(:has([data-testid="chip-column"], [data-testid="notice-chip"], .es-al-stack, .es-notices, [role="dialog"], [role="alertdialog"], [data-zone="decision-surface"])),
+html[data-upkeep-active="true"][data-upkeep-hide-toasts="true"] div.fixed.bottom-20[class*="z-[200]"]:not(:has([data-testid="chip-column"], [data-testid="notice-chip"], .es-al-stack, .es-notices, [role="dialog"], [role="alertdialog"], [data-zone="decision-surface"])),
 html[data-upkeep-active="true"][data-upkeep-hide-toasts="true"] [data-upkeep-hidden-toast="true"] {
   display: none !important;
   visibility: hidden !important;

@@ -343,13 +343,26 @@
     const rail = leftRail || document.querySelector('aside.wr-rail-left');
     if (!rail) return { topPlate: null, bottomPlate: null };
     const plates = Array.from(rail.querySelectorAll('.wr-plate'));
-    const topPlate =
-      rail.querySelector('[data-player-anchor="opp"]') ||
-      plates[0] ||
-      null;
-    const bottomPlate =
-      rail.querySelector('[data-player-anchor="me"]') ||
-      (plates.length > 1 ? plates[plates.length - 1] : null);
+    let topPlate = rail.querySelector('[data-player-anchor="opp"]');
+    let bottomPlate = rail.querySelector('[data-player-anchor="me"]');
+
+    if (plates.length > 1) {
+      if (!topPlate) topPlate = plates.find((p) => p !== bottomPlate) || null;
+      if (!bottomPlate) bottomPlate = [...plates].reverse().find((p) => p !== topPlate) || null;
+    } else if (plates.length === 1 && !topPlate && !bottomPlate) {
+      // Single unlabeled plate in left rail (e.g. multiplayer / spectate): classify by vertical half
+      const railRect = rail.getBoundingClientRect();
+      const pRect = plates[0].getBoundingClientRect();
+      const isBottomHalf =
+        railRect.height > 0 && pRect.top + pRect.height / 2 >= railRect.top + railRect.height / 2;
+      if (isBottomHalf) bottomPlate = plates[0];
+      else topPlate = plates[0];
+    }
+
+    // Never return the same plate for both top and bottom (Commander has only bottomPlate in left rail)
+    if (topPlate && topPlate === bottomPlate) {
+      topPlate = null;
+    }
     return { topPlate, bottomPlate };
   }
 
@@ -2911,11 +2924,12 @@
     return bottomPlate?.getAttribute('data-deciding') === 'true';
   }
 
-  // True when the opponent is the one deciding (their plate, or a "Waiting" card not aimed at you).
+  // True when an opponent is the one deciding (their plate, including multiplayer board plates, or a "Waiting" card not aimed at you).
   function hasPendingOppAction() {
     if (document.querySelector(SIDEBOARD_SELECTOR)) return false;
     const { topPlate } = getRailPlates();
     if (topPlate?.getAttribute('data-deciding') === 'true') return true;
+    if (document.querySelector('.wr-plate[data-deciding="true"]:not([data-player-anchor="me"])')) return true;
     return isElementShown(document.querySelector('[data-upkeep-waiting="true"]:not([data-upkeep-waiting-self="true"])'));
   }
 
@@ -3389,9 +3403,10 @@
 
     const wantsLogDocked = Boolean(logPanel && config.autoOpenLogsLeft && !userUndockedLog);
 
-    // If leftRail/topPlate momentarily unmount during a React re-render, keep last valid docked geometry
-    // so the Game Log NEVER teleports back and forth between left and right!
-    if (!leftRail || !oppPlate) {
+    // If leftRail or all of its anchors momentarily unmount during a React re-render, keep last valid docked geometry
+    // so the Game Log NEVER teleports back and forth. Note: Commander / multiplayer games intentionally have NO
+    // oppPlate inside aside.wr-rail-left (opponents sit above the board), so only selfPlate/pendingGroup are present.
+    if (!leftRail || (!oppPlate && !selfPlate && !pendingGroup)) {
       if (wantsLogDocked && lastValidLogGeom) {
         root.dataset.upkeepLogsDocked = 'true';
       } else {
@@ -3401,13 +3416,13 @@
     }
 
     const railRect = leftRail.getBoundingClientRect();
-    const oppRect = oppPlate.getBoundingClientRect();
-    const pendingRect = pendingGroup?.getBoundingClientRect();
-    const selfRect = selfPlate?.getBoundingClientRect();
-    const autoPassRect = autoPassEl?.getBoundingClientRect();
+    const oppRect = oppPlate?.getBoundingClientRect() || null;
+    const pendingRect = pendingGroup?.getBoundingClientRect() || null;
+    const selfRect = selfPlate?.getBoundingClientRect() || null;
+    const autoPassRect = autoPassEl?.getBoundingClientRect() || null;
 
     // Ignore transient zero-rect frames during layout recalculations
-    if (railRect.width === 0 || oppRect.height === 0) {
+    if (railRect.width === 0 || railRect.height === 0 || (oppPlate && oppRect && oppRect.height === 0)) {
       if (wantsLogDocked && lastValidLogGeom) {
         root.dataset.upkeepLogsDocked = 'true';
       }
@@ -3424,20 +3439,55 @@
     const PENDING_PAD_BOTTOM = 6;
     const STACK_ITEM_GAP = 6;
 
-    const topY = Math.round(oppRect.bottom + LOG_TOP_GAP);
-    const hasPendingControls = Boolean(pendingGroup && pendingRect && pendingRect.height > 20);
-
     // Clamp the bottom boundary to selfPlate.top (or rail bottom) so an oversized frame can never
     // trigger a runaway height feedback loop.
     const hardBottomY = Math.round(
       selfRect && selfRect.height > 0 ? selfRect.top : railRect.bottom - 2
     );
-    const pendingBottomY = hasPendingControls
-      ? Math.min(Math.round(pendingRect.bottom), hardBottomY)
-      : Math.round(selfRect && selfRect.height > 0 ? selfRect.top - 6 : railRect.bottom - 8);
-    const pendingSlotTopY = hasPendingControls
-      ? Math.max(topY, Math.round(pendingRect.top))
-      : topY;
+
+    let topY = Math.round(railRect.top + LOG_TOP_GAP);
+    if (oppRect && oppRect.height > 0 && oppRect.bottom < hardBottomY - 40) {
+      topY = Math.round(oppRect.bottom + LOG_TOP_GAP);
+    } else if (!oppPlate) {
+      // In Commander / multiplayer there is no top opponent plate in the left rail; skip only compact
+      // non-empty header children (never flex spacers) that sit above Pending actions.
+      for (const child of Array.from(leftRail.children)) {
+        if (child === pendingGroup || child === selfPlate || child.hasAttribute('data-gamelog-panel')) break;
+        if (pendingGroup && child.contains(pendingGroup)) break;
+        if (selfPlate && child.contains(selfPlate)) continue;
+        const cr = child.getBoundingClientRect();
+        if (
+          cr.height > 0 &&
+          cr.height < railRect.height * 0.35 &&
+          cr.bottom < hardBottomY - 80 &&
+          (child.textContent || '').trim().length > 0
+        ) {
+          topY = Math.max(topY, Math.round(cr.bottom + LOG_TOP_GAP));
+        }
+      }
+    }
+
+    // Sanity guard: if geometry is inverted or momentarily collapsed, clear overrides so CSS fallback keeps
+    // the Decision dialogue visible instead of crushing it to 0px.
+    if (hardBottomY - topY < 80) {
+      root.style.removeProperty('--upkeep-ds-height');
+      root.style.removeProperty('--upkeep-ds-max-height');
+      if (wantsLogDocked && lastValidLogGeom) {
+        root.dataset.upkeepLogsDocked = 'true';
+      } else {
+        root.dataset.upkeepLogsDocked = 'false';
+      }
+      return;
+    }
+
+    const hasPendingControls = Boolean(pendingGroup);
+    const pendingBottomY =
+      hasPendingControls && pendingRect && pendingRect.height > 0 && pendingRect.bottom > topY + 20
+        ? Math.min(Math.round(pendingRect.bottom), hardBottomY)
+        : hardBottomY;
+    // Always anchor the top of the decision slot to topY (never pendingRect.top) so a content-sized
+    // Pending actions container can never deadlock maxDecisionSpace at 0px when empty or transitioning.
+    const pendingSlotTopY = topY;
 
     // Live Endstep renders active left-rail decisions with role="dialog" — never exclude [role="dialog"] here!
     const activeSurface =
@@ -3486,11 +3536,19 @@
       root.dataset.upkeepLogSqueezed = 'false';
       lastDecisionFingerprint = '';
       lastDecisionStableHeight = 0;
-      // Game Log is closed or undocked: expand Decision strictly up to the exact space between oppPlate and
-      // the non-decision controls below it — NEVER exceeding maxDecisionSpace so oppPlate never blocks the top!
-      if (hasPendingControls) {
-        setRootPropIfChanged(root, '--upkeep-ds-height', `${maxDecisionSpace}px`);
+      // Game Log is closed or undocked: size Decision cleanly within the available vertical slot
+      // without stretching simple cards across the full rail height in Commander/multiplayer.
+      if (hasPendingControls && maxDecisionSpace > 0) {
+        const naturalNeeded = measureDecisionNaturalHeight(activeSurface);
+        const undockedHeight =
+          !oppPlate && maxDecisionSpace > 360
+            ? Math.min(maxDecisionSpace, Math.max(268, naturalNeeded))
+            : maxDecisionSpace;
+        setRootPropIfChanged(root, '--upkeep-ds-height', `${undockedHeight}px`);
         setRootPropIfChanged(root, '--upkeep-ds-max-height', `${maxDecisionSpace}px`);
+      } else if (hasPendingControls) {
+        root.style.removeProperty('--upkeep-ds-height');
+        root.style.removeProperty('--upkeep-ds-max-height');
       }
       return;
     }
@@ -3663,9 +3721,10 @@
       }
     }
 
+    rightOffset = Math.min(Math.max(12, rightOffset), Math.max(12, vw - 220));
     const topOffset = mainRect ? Math.max(12, Math.round(mainRect.top + 12)) : 12;
-    root.style.setProperty('--upkeep-notices-right', `${rightOffset}px`);
-    root.style.setProperty('--upkeep-notices-top', `${topOffset}px`);
+    setRootPropIfChanged(root, '--upkeep-notices-right', `${rightOffset}px`);
+    setRootPropIfChanged(root, '--upkeep-notices-top', `${topOffset}px`);
   }
 
   // ==========================================================================
@@ -3674,7 +3733,15 @@
   function hideRightRailNotifications() {
     const shouldHide = Boolean(config.enabled && isGameRoute() && config.hideActionToasts);
     document.documentElement.dataset.upkeepHideToasts = shouldHide ? 'true' : 'false';
-    if (!shouldHide) return;
+    if (!shouldHide) {
+      document.querySelectorAll('[data-upkeep-hidden-toast]').forEach((n) => {
+        delete n.dataset.upkeepHiddenToast;
+      });
+      return;
+    }
+
+    const PROTECTED_NOTICE_SEL =
+      '[data-testid="chip-column"], [data-testid="notice-chip"], .es-al-stack, .es-notices, [role="dialog"], [role="alertdialog"], [data-zone="decision-surface"]';
 
     const toastCandidates = document.querySelectorAll(
       '#root > div.fixed.pointer-events-none, [data-testid*="toast" i], [data-testid*="action-toast" i], [data-testid*="notification" i]'
@@ -3682,7 +3749,14 @@
     toastCandidates.forEach((el) => {
       if (el.id?.startsWith('upkeep-')) return;
       if (el.classList.contains('vfx-layer')) return;
-      if (el.matches('[data-testid="chip-column"], .es-al-stack, .es-notices')) return;
+      if (
+        el.matches(PROTECTED_NOTICE_SEL) ||
+        el.closest(PROTECTED_NOTICE_SEL) ||
+        el.querySelector(PROTECTED_NOTICE_SEL)
+      ) {
+        if (el.dataset.upkeepHiddenToast) delete el.dataset.upkeepHiddenToast;
+        return;
+      }
       const cls = String(el.className || '');
       if (cls.includes('z-[200]') || cls.includes('right-') || el.getAttribute('data-testid')?.toLowerCase().includes('toast')) {
         el.dataset.upkeepHiddenToast = 'true';
