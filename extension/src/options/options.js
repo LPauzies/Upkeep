@@ -140,9 +140,9 @@
   ];
 
   const GRAVEYARD_LAYOUT_OPTIONS = [
-    { id: 'stacked', label: 'Stacked (Compact)' },
-    { id: 'compact2', label: 'Compact 2-Column' },
-    { id: 'grid', label: '2-Column Grid' },
+    { id: 'stacked', label: 'Stacked' },
+    { id: 'compact2', label: '2-Column compact' },
+    { id: 'grid', label: '2-Column grid' },
   ];
 
   const GRAVEYARD_GROUP_OPTIONS = [

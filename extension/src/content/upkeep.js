@@ -1992,7 +1992,7 @@
       layoutBtn.type = 'button';
       layoutBtn.id = 'upkeep-gy-layout-btn';
       layoutBtn.className = 'upkeep-gy-icon-btn';
-      layoutBtn.title = 'Switch graveyard card layout (Stacked / Compact 2-Column / 2-Column Grid)';
+      layoutBtn.title = 'Switch graveyard card layout (Stacked / 2-Column compact / 2-Column grid)';
       layoutBtn.setAttribute('aria-label', 'Switch graveyard card layout');
       layoutBtn.textContent = GRAVEYARD_LAYOUT_ICONS[config.graveyardLayout] || '☰';
       layoutBtn.addEventListener('click', (e) => {
@@ -2337,7 +2337,7 @@
 
     const layoutBtn = dock.querySelector('#upkeep-gy-layout-btn');
     if (layoutBtn) {
-      const layoutLabels = { stacked: 'Compact Stack', compact2: 'Compact 2-Column', grid: '2-Column Grid' };
+      const layoutLabels = { stacked: 'Stacked', compact2: '2-Column compact', grid: '2-Column grid' };
       const nextLayout = GRAVEYARD_LAYOUTS[(GRAVEYARD_LAYOUTS.indexOf(layoutMode) + 1) % GRAVEYARD_LAYOUTS.length];
       layoutBtn.textContent = GRAVEYARD_LAYOUT_ICONS[layoutMode];
       layoutBtn.dataset.active = layoutMode !== 'grid' ? 'true' : 'false';

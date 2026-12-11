@@ -1988,6 +1988,16 @@ html[data-upkeep-timeline="false"] #upkeep-graveyards-dock[data-mode="docked"] {
   transform: none;
 }
 
+/* Cards overlap here, so highlighted rows keep DOM order (the global z-index: 2 would lift them
+ * over the cards above them in the graveyard) and show only the outline: tags cover the name. */
+.upkeep-gy-list[data-layout="compact2"] .upkeep-gy-row:is([data-playable="true"], [data-actionable="true"], [data-selectable="true"]) {
+  z-index: auto;
+}
+
+.upkeep-gy-list[data-layout="compact2"] :is(.upkeep-gy-card-playable, .upkeep-gy-card-selectable) {
+  display: none;
+}
+
 .upkeep-gy-list::-webkit-scrollbar {
   width: 5px;
 }
@@ -3383,7 +3393,7 @@ html[data-upkeep-active="true"][data-upkeep-hide-perm-glow="true"] [data-half] .
  * 14. SLIM RIGHT RAIL (#26): turn owner + turn + storm only; fullscreen button
  *     parked on the left rail for more graveyard room.
  * ============================================================================ */
-html[data-upkeep-active="true"][data-upkeep-slim-rail="true"] aside.wr-rail-right :is(.wr-turn-player, .wr-priority-badge, .wr-phase-legend) {
+html[data-upkeep-active="true"][data-upkeep-slim-rail="true"] aside.wr-rail-right :is(.wr-turn-player, .wr-play-draw-chip, .wr-priority-badge, .wr-phase-legend) {
   display: none !important;
 }
 
