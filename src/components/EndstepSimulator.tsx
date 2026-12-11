@@ -8,7 +8,6 @@ import {
   Hand,
   Layers,
   Package,
-  RefreshCw,
   RotateCcw,
   Skull,
   X,
@@ -1636,28 +1635,36 @@ export function EndstepSimulator({ config }: EndstepSimulatorProps) {
               style={{ width: `${config.graveyardWidth}px` }}
               className="shrink-0 bg-[#0F131B] border-l border-[rgba(242,238,230,0.09)] p-1.5 flex flex-col gap-1.5 overflow-hidden"
             >
-              {/* Compact Turn / Priority Card */}
-              <div className="rounded-none bg-[#151A24] border border-[rgba(242,238,230,0.1)] px-2.5 py-2 flex items-center justify-between gap-2 shrink-0">
-                <div>
-                  <div className="text-[10px] font-bold tracking-wider text-[#C9A45C]">
+              {/* Compact Turn / Priority Card (honors Slim turn panel) */}
+              <div
+                className={`rounded-none bg-[#151A24] border border-[rgba(242,238,230,0.1)] flex items-center justify-between gap-2 shrink-0 ${
+                  config.slimRightRail ? 'px-2 py-1' : 'px-2.5 py-2'
+                }`}
+              >
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold tracking-wider text-[#C9A45C] truncate">
                     {activeTurn === 'mine' ? 'YOUR TURN · T4' : 'OPPONENT TURN · T4'}
                   </div>
-                  <div className="text-[10px] text-[#8E98AC]">MAIN 1 · PRIORITY</div>
+                  {!config.slimRightRail && (
+                    <div className="text-[10px] text-[#8E98AC]">MAIN 1 · PRIORITY · ON PLAY</div>
+                  )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setHoldPriority((v) => !v)}
-                  className={`px-2 py-1 rounded-none border text-[10px] font-bold uppercase tracking-[0.04em] whitespace-nowrap cursor-pointer transition-colors ${
-                    holdPriority
-                      ? 'bg-[#C9A45C]/18 border-[#C9A45C] text-[#C9A45C]'
-                      : 'bg-[#10141D] border-[rgba(242,238,230,0.14)] text-[#9CA3B2] hover:text-white hover:border-[#C9A45C]/50'
-                  }`}
-                >
-                  {holdPriority ? 'Hold ON' : 'Hold Priority'}
-                </button>
+                {!config.slimRightRail && (
+                  <button
+                    type="button"
+                    onClick={() => setHoldPriority((v) => !v)}
+                    className={`px-2 py-1 rounded-none border text-[10px] font-bold uppercase tracking-[0.04em] whitespace-nowrap cursor-pointer transition-colors ${
+                      holdPriority
+                        ? 'bg-[#C9A45C]/18 border-[#C9A45C] text-[#C9A45C]'
+                        : 'bg-[#10141D] border-[rgba(242,238,230,0.14)] text-[#9CA3B2] hover:text-white hover:border-[#C9A45C]/50'
+                    }`}
+                  >
+                    {holdPriority ? 'Hold ON' : 'Hold Priority'}
+                  </button>
+                )}
               </div>
 
-              {/* Dual Collapsible Live Graveyards (2 cards per row visual grid) */}
+              {/* Dual Collapsible Live Graveyards (Stacked / 2-Column compact / 2-Column grid) */}
               {config.alwaysShowOpponentGraveyard ? (
                 <div className="flex-1 min-h-0 flex flex-col gap-1.5">
                   {/* OPPONENT GRAVEYARD (Matte Gold) */}
@@ -1666,49 +1673,72 @@ export function EndstepSimulator({ config }: EndstepSimulatorProps) {
                       oppGyCollapsed ? 'shrink-0' : 'flex-1 min-h-0'
                     }`}
                   >
-                    <div className="px-2.5 py-1.5 bg-[#1B2230] border-b border-[rgba(242,238,230,0.08)] shrink-0">
+                    <div
+                      className={`bg-[#1B2230] border-b border-[rgba(242,238,230,0.08)] shrink-0 ${
+                        config.slimRightRail ? 'px-2 py-1' : 'px-2.5 py-1.5'
+                      }`}
+                    >
                       <div className="flex items-center justify-between gap-2">
                         <button
                           type="button"
                           onClick={() => setOppGyCollapsed((v) => !v)}
                           className="flex items-center gap-1.5 min-w-0 flex-1 text-left cursor-pointer"
                         >
-                          {oppGyCollapsed ? (
-                            <ChevronRight className="w-3.5 h-3.5 text-[#8E98AC] shrink-0" />
-                          ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-[#8E98AC] shrink-0" />
-                          )}
+                          {!config.slimRightRail &&
+                            (oppGyCollapsed ? (
+                              <ChevronRight className="w-3.5 h-3.5 text-[#8E98AC] shrink-0" />
+                            ) : (
+                              <ChevronDown className="w-3.5 h-3.5 text-[#8E98AC] shrink-0" />
+                            ))}
                           <span className="text-[11.5px] font-bold text-[#F4F6FA] truncate">
-                            Opponent Graveyard
+                            {config.slimRightRail ? 'Opponent' : 'Opponent Graveyard'}
                           </span>
                           <span className="font-mono-tabular text-[11.5px] font-bold text-[#C9A45C]">
                             {oppGy.length}
                           </span>
                         </button>
-                        <RefreshCw className="w-3 h-3 text-[#7E889C] shrink-0" />
+                        {config.slimRightRail && (
+                          <div className="flex items-center gap-1 shrink-0">
+                            {oppDelirium.types.slice(0, 4).map((typeName) => (
+                              <span
+                                key={typeName}
+                                title={typeName}
+                                className={`px-1 py-[1px] text-[8px] font-bold tracking-[0.05em] uppercase border ${
+                                  oppDelirium.active
+                                    ? 'border-[#C9A45C]/40 bg-[#C9A45C]/10 text-[#E9CC86]'
+                                    : 'border-white/12 bg-white/5 text-[#BCC5D4]'
+                                }`}
+                              >
+                                {DELIRIUM_SHORT[typeName] || typeName.slice(0, 3).toUpperCase()}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                      <div className="pl-5 mt-0.5 flex items-center justify-between gap-1.5">
-                        <span className="text-[10px] text-[#7E889C] truncate">
-                          {oppGy.length} cards · Live
-                        </span>
-                        <span
-                          title={`Delirium: ${oppDelirium.count} card types (${oppDelirium.types.join(', ')})`}
-                          className={`font-mono-tabular text-[9px] font-bold uppercase tracking-[0.06em] px-1.5 py-0.5 border shrink-0 ${
-                            oppDelirium.active
-                              ? 'border-[#C9A45C] bg-[#C9A45C]/20 text-[#F3D286]'
-                              : 'border-white/15 bg-[#0B0E14]/60 text-[#BCC5D4]'
-                          }`}
-                        >
-                          {oppDelirium.active
-                            ? `DELIRIUM · ${oppDelirium.count}`
-                            : `TYPES ${oppDelirium.count}/4`}
-                        </span>
-                      </div>
+                      {!config.slimRightRail && (
+                        <div className="pl-5 mt-0.5 flex items-center justify-between gap-1.5">
+                          <span className="text-[10px] text-[#7E889C] truncate">
+                            {oppGy.length} cards · Live
+                          </span>
+                          <span
+                            title={`Delirium: ${oppDelirium.count} card types (${oppDelirium.types.join(', ')})`}
+                            className={`font-mono-tabular text-[9px] font-bold uppercase tracking-[0.06em] px-1.5 py-0.5 border shrink-0 ${
+                              oppDelirium.active
+                                ? 'border-[#C9A45C] bg-[#C9A45C]/20 text-[#F3D286]'
+                                : 'border-white/15 bg-[#0B0E14]/60 text-[#BCC5D4]'
+                            }`}
+                          >
+                            {oppDelirium.active
+                              ? `DELIRIUM · ${oppDelirium.count}`
+                              : `TYPES ${oppDelirium.count}/4`}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     {!oppGyCollapsed && (
                       <>
-                        {oppDelirium.types.length > 0 && (
+                        {!config.slimRightRail && oppDelirium.types.length > 0 && (
                           <div className="flex flex-wrap items-center gap-1 px-2 py-1 bg-[#0E121A] border-b border-[rgba(242,238,230,0.07)] shrink-0">
                             {oppDelirium.types.map((typeName) => (
                               <span
@@ -1726,35 +1756,54 @@ export function EndstepSimulator({ config }: EndstepSimulatorProps) {
                           </div>
                         )}
 
-                        <div className="flex-1 min-h-0 overflow-y-auto upkeep-scroll p-1.5 grid grid-cols-2 content-start gap-1.5">
+                        <div
+                          className={`flex-1 min-h-0 overflow-y-auto upkeep-scroll p-1.5 ${
+                            config.graveyardLayout === 'stacked'
+                              ? 'flex flex-col gap-0'
+                              : config.graveyardLayout === 'compact2'
+                                ? 'grid grid-cols-2 content-start gap-x-1 gap-y-0 auto-rows-[24px]'
+                                : 'grid grid-cols-2 content-start gap-1.5'
+                          }`}
+                        >
                           {oppGrouped.length === 0 ? (
                             <div className="col-span-2 py-6 text-center text-[11px] text-[#7E889C]">
                               Graveyard is empty.
                             </div>
                           ) : (
-                            oppGrouped.map(({ card, qty }) => (
-                              <button
-                                key={card.id}
-                                type="button"
-                                aria-label={qty > 1 ? `${card.name} (×${qty})` : card.name}
-                                onMouseEnter={() =>
-                                  config.enableHoverZoom && setHoveredCard(card)
-                                }
-                                onMouseLeave={() => setHoveredCard(null)}
-                                className="relative w-full aspect-[63/88] rounded-none overflow-hidden border border-white/15 hover:border-[#C9A45C] hover:-translate-y-0.5 transition-all cursor-pointer p-0 text-left"
-                              >
-                                <NativeMagicCard
-                                  card={card}
-                                  onHover={(c) => config.enableHoverZoom && setHoveredCard(c)}
-                                  compact
-                                />
-                                {qty > 1 && (
-                                  <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded-none bg-[#0B0E14]/90 border border-[#C9A45C]/50 font-mono-tabular text-[10px] font-bold leading-none text-[#C9A45C]">
-                                    ×{qty}
-                                  </span>
-                                )}
-                              </button>
-                            ))
+                            oppGrouped.map(({ card, qty }, idx) => {
+                              const isLast = idx === oppGrouped.length - 1;
+                              return (
+                                <button
+                                  key={card.id}
+                                  type="button"
+                                  aria-label={qty > 1 ? `${card.name} (×${qty})` : card.name}
+                                  onMouseEnter={() =>
+                                    config.enableHoverZoom && setHoveredCard(card)
+                                  }
+                                  onMouseLeave={() => setHoveredCard(null)}
+                                  className={`relative w-full rounded-none overflow-hidden border border-white/15 hover:border-[#C9A45C] transition-colors cursor-pointer p-0 text-left ${
+                                    config.graveyardLayout === 'stacked'
+                                      ? isLast
+                                        ? 'aspect-[63/88] shrink-0 shadow-[0_-2px_6px_rgba(0,0,0,0.52)]'
+                                        : 'h-[34px] shrink-0 border-b-0 shadow-[0_-2px_6px_rgba(0,0,0,0.52)]'
+                                      : config.graveyardLayout === 'compact2'
+                                        ? 'aspect-[63/88] self-start shadow-[0_-2px_6px_rgba(0,0,0,0.52)]'
+                                        : 'aspect-[63/88] hover:-translate-y-0.5'
+                                  }`}
+                                >
+                                  <NativeMagicCard
+                                    card={card}
+                                    onHover={(c) => config.enableHoverZoom && setHoveredCard(c)}
+                                    compact
+                                  />
+                                  {qty > 1 && (
+                                    <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded-none bg-[#0B0E14]/90 border border-[#C9A45C]/50 font-mono-tabular text-[10px] font-bold leading-none text-[#C9A45C]">
+                                      ×{qty}
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })
                           )}
                         </div>
                       </>
@@ -1767,49 +1816,72 @@ export function EndstepSimulator({ config }: EndstepSimulatorProps) {
                       selfGyCollapsed ? 'shrink-0' : 'flex-1 min-h-0'
                     }`}
                   >
-                    <div className="px-2.5 py-1.5 bg-[#1B2230] border-b border-[rgba(242,238,230,0.08)] shrink-0">
+                    <div
+                      className={`bg-[#1B2230] border-b border-[rgba(242,238,230,0.08)] shrink-0 ${
+                        config.slimRightRail ? 'px-2 py-1' : 'px-2.5 py-1.5'
+                      }`}
+                    >
                       <div className="flex items-center justify-between gap-2">
                         <button
                           type="button"
                           onClick={() => setSelfGyCollapsed((v) => !v)}
                           className="flex items-center gap-1.5 min-w-0 flex-1 text-left cursor-pointer"
                         >
-                          {selfGyCollapsed ? (
-                            <ChevronRight className="w-3.5 h-3.5 text-[#8E98AC] shrink-0" />
-                          ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-[#8E98AC] shrink-0" />
-                          )}
+                          {!config.slimRightRail &&
+                            (selfGyCollapsed ? (
+                              <ChevronRight className="w-3.5 h-3.5 text-[#8E98AC] shrink-0" />
+                            ) : (
+                              <ChevronDown className="w-3.5 h-3.5 text-[#8E98AC] shrink-0" />
+                            ))}
                           <span className="text-[11.5px] font-bold text-[#F4F6FA] truncate">
-                            Your Graveyard
+                            {config.slimRightRail ? 'Yours' : 'Your Graveyard'}
                           </span>
                           <span className="font-mono-tabular text-[11.5px] font-bold text-[#8CBEF5]">
                             {selfGy.length}
                           </span>
                         </button>
-                        <RefreshCw className="w-3 h-3 text-[#7E889C] shrink-0" />
+                        {config.slimRightRail && (
+                          <div className="flex items-center gap-1 shrink-0">
+                            {selfDelirium.types.slice(0, 4).map((typeName) => (
+                              <span
+                                key={typeName}
+                                title={typeName}
+                                className={`px-1 py-[1px] text-[8px] font-bold tracking-[0.05em] uppercase border ${
+                                  selfDelirium.active
+                                    ? 'border-[#4CB782]/45 bg-[#4CB782]/10 text-[#8BE7B8]'
+                                    : 'border-white/12 bg-white/5 text-[#BCC5D4]'
+                                }`}
+                              >
+                                {DELIRIUM_SHORT[typeName] || typeName.slice(0, 3).toUpperCase()}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                      <div className="pl-5 mt-0.5 flex items-center justify-between gap-1.5">
-                        <span className="text-[10px] text-[#7E889C] truncate">
-                          {selfGy.length} cards · Live
-                        </span>
-                        <span
-                          title={`Delirium: ${selfDelirium.count} card types (${selfDelirium.types.join(', ')})`}
-                          className={`font-mono-tabular text-[9px] font-bold uppercase tracking-[0.06em] px-1.5 py-0.5 border shrink-0 ${
-                            selfDelirium.active
-                              ? 'border-[#4CB782] bg-[#4CB782]/20 text-[#7EE3B0]'
-                              : 'border-white/15 bg-[#0B0E14]/60 text-[#BCC5D4]'
-                          }`}
-                        >
-                          {selfDelirium.active
-                            ? `DELIRIUM · ${selfDelirium.count}`
-                            : `TYPES ${selfDelirium.count}/4`}
-                        </span>
-                      </div>
+                      {!config.slimRightRail && (
+                        <div className="pl-5 mt-0.5 flex items-center justify-between gap-1.5">
+                          <span className="text-[10px] text-[#7E889C] truncate">
+                            {selfGy.length} cards · Live
+                          </span>
+                          <span
+                            title={`Delirium: ${selfDelirium.count} card types (${selfDelirium.types.join(', ')})`}
+                            className={`font-mono-tabular text-[9px] font-bold uppercase tracking-[0.06em] px-1.5 py-0.5 border shrink-0 ${
+                              selfDelirium.active
+                                ? 'border-[#4CB782] bg-[#4CB782]/20 text-[#7EE3B0]'
+                                : 'border-white/15 bg-[#0B0E14]/60 text-[#BCC5D4]'
+                            }`}
+                          >
+                            {selfDelirium.active
+                              ? `DELIRIUM · ${selfDelirium.count}`
+                              : `TYPES ${selfDelirium.count}/4`}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     {!selfGyCollapsed && (
                       <>
-                        {selfDelirium.types.length > 0 && (
+                        {!config.slimRightRail && selfDelirium.types.length > 0 && (
                           <div className="flex flex-wrap items-center gap-1 px-2 py-1 bg-[#0E121A] border-b border-[rgba(242,238,230,0.07)] shrink-0">
                             {selfDelirium.types.map((typeName) => (
                               <span
@@ -1827,35 +1899,54 @@ export function EndstepSimulator({ config }: EndstepSimulatorProps) {
                           </div>
                         )}
 
-                        <div className="flex-1 min-h-0 overflow-y-auto upkeep-scroll p-1.5 grid grid-cols-2 content-start gap-1.5">
+                        <div
+                          className={`flex-1 min-h-0 overflow-y-auto upkeep-scroll p-1.5 ${
+                            config.graveyardLayout === 'stacked'
+                              ? 'flex flex-col gap-0'
+                              : config.graveyardLayout === 'compact2'
+                                ? 'grid grid-cols-2 content-start gap-x-1 gap-y-0 auto-rows-[24px]'
+                                : 'grid grid-cols-2 content-start gap-1.5'
+                          }`}
+                        >
                           {selfGrouped.length === 0 ? (
                             <div className="col-span-2 py-6 text-center text-[11px] text-[#7E889C]">
                               Graveyard is empty.
                             </div>
                           ) : (
-                            selfGrouped.map(({ card, qty }) => (
-                              <button
-                                key={card.id}
-                                type="button"
-                                aria-label={qty > 1 ? `${card.name} (×${qty})` : card.name}
-                                onMouseEnter={() =>
-                                  config.enableHoverZoom && setHoveredCard(card)
-                                }
-                                onMouseLeave={() => setHoveredCard(null)}
-                                className="relative w-full aspect-[63/88] rounded-none overflow-hidden border border-white/15 hover:border-[#8CBEF5] hover:-translate-y-0.5 transition-all cursor-pointer p-0 text-left"
-                              >
-                                <NativeMagicCard
-                                  card={card}
-                                  onHover={(c) => config.enableHoverZoom && setHoveredCard(c)}
-                                  compact
-                                />
-                                {qty > 1 && (
-                                  <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded-none bg-[#0B0E14]/90 border border-[#7CAEE6]/50 font-mono-tabular text-[10px] font-bold leading-none text-[#8CBEF5]">
-                                    ×{qty}
-                                  </span>
-                                )}
-                              </button>
-                            ))
+                            selfGrouped.map(({ card, qty }, idx) => {
+                              const isLast = idx === selfGrouped.length - 1;
+                              return (
+                                <button
+                                  key={card.id}
+                                  type="button"
+                                  aria-label={qty > 1 ? `${card.name} (×${qty})` : card.name}
+                                  onMouseEnter={() =>
+                                    config.enableHoverZoom && setHoveredCard(card)
+                                  }
+                                  onMouseLeave={() => setHoveredCard(null)}
+                                  className={`relative w-full rounded-none overflow-hidden border border-white/15 hover:border-[#8CBEF5] transition-colors cursor-pointer p-0 text-left ${
+                                    config.graveyardLayout === 'stacked'
+                                      ? isLast
+                                        ? 'aspect-[63/88] shrink-0 shadow-[0_-2px_6px_rgba(0,0,0,0.52)]'
+                                        : 'h-[34px] shrink-0 border-b-0 shadow-[0_-2px_6px_rgba(0,0,0,0.52)]'
+                                      : config.graveyardLayout === 'compact2'
+                                        ? 'aspect-[63/88] self-start shadow-[0_-2px_6px_rgba(0,0,0,0.52)]'
+                                        : 'aspect-[63/88] hover:-translate-y-0.5'
+                                  }`}
+                                >
+                                  <NativeMagicCard
+                                    card={card}
+                                    onHover={(c) => config.enableHoverZoom && setHoveredCard(c)}
+                                    compact
+                                  />
+                                  {qty > 1 && (
+                                    <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded-none bg-[#0B0E14]/90 border border-[#7CAEE6]/50 font-mono-tabular text-[10px] font-bold leading-none text-[#8CBEF5]">
+                                      ×{qty}
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })
                           )}
                         </div>
                       </>

@@ -15,8 +15,10 @@ import type {
   ColorblindMode,
   DomSelectorConfig,
   GraveyardLayout,
+  TimelinePosition,
   UpkeepColors,
   UpkeepConfig,
+  UpkeepTheme,
   WindowAutoSwitchScope,
   WindowZoneId,
   WindowZoneRule,
@@ -469,6 +471,24 @@ export function ConfigView({ config, onChange }: ConfigViewProps) {
                   />
                 </label>
                 <label className="flex items-center justify-between gap-3 cursor-pointer text-[#E4E8F0]">
+                  <span>Auto-scroll GY to new cards</span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(config.graveyardAutoScroll)}
+                    onChange={(e) => updateField('graveyardAutoScroll', e.target.checked)}
+                    className="w-3.5 h-3.5 accent-[#C9A45C] cursor-pointer"
+                  />
+                </label>
+                <label className="flex items-center justify-between gap-3 cursor-pointer text-[#E4E8F0]">
+                  <span>Slim turn panel</span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(config.slimRightRail)}
+                    onChange={(e) => updateField('slimRightRail', e.target.checked)}
+                    className="w-3.5 h-3.5 accent-[#C9A45C] cursor-pointer"
+                  />
+                </label>
+                <label className="flex items-center justify-between gap-3 cursor-pointer text-[#E4E8F0]">
                   <span>Per-player turn counter (MTGO)</span>
                   <input
                     type="checkbox"
@@ -477,6 +497,22 @@ export function ConfigView({ config, onChange }: ConfigViewProps) {
                     className="w-3.5 h-3.5 accent-[#C9A45C] cursor-pointer"
                   />
                 </label>
+                <label
+                  className={`flex items-center justify-between gap-2 text-[11.5px] text-[#E4E8F0] ${
+                    config.showMidlineTimeline ? '' : 'opacity-45'
+                  }`}
+                >
+                  <span>Timeline</span>
+                  <select
+                    disabled={!config.showMidlineTimeline}
+                    value={config.timelinePosition}
+                    onChange={(e) => updateField('timelinePosition', e.target.value as TimelinePosition)}
+                    className="w-[172px] px-2 py-1 rounded-none bg-[#141A26] border border-[rgba(244,246,250,0.16)] text-[11px] font-semibold text-[#F4F6FA] focus:outline-none focus:border-[#C9A45C]"
+                  >
+                    <option value="midline">Midline (between boards)</option>
+                    <option value="above-hand">Above hand</option>
+                  </select>
+                </label>
                 <label className="flex items-center justify-between gap-2 text-[11.5px] text-[#E4E8F0]">
                   <span>Graveyard</span>
                   <select
@@ -484,8 +520,20 @@ export function ConfigView({ config, onChange }: ConfigViewProps) {
                     onChange={(e) => updateField('graveyardLayout', e.target.value as GraveyardLayout)}
                     className="w-[172px] px-2 py-1 rounded-none bg-[#141A26] border border-[rgba(244,246,250,0.16)] text-[11px] font-semibold text-[#F4F6FA] focus:outline-none focus:border-[#C9A45C]"
                   >
-                    <option value="stacked">Stacked (compact)</option>
-                    <option value="grid">2-Column Grid</option>
+                    <option value="stacked">Stacked</option>
+                    <option value="compact2">2-Column compact</option>
+                    <option value="grid">2-Column grid</option>
+                  </select>
+                </label>
+                <label className="flex items-center justify-between gap-2 text-[11.5px] text-[#E4E8F0]">
+                  <span>Theme</span>
+                  <select
+                    value={config.theme}
+                    onChange={(e) => updateField('theme', e.target.value as UpkeepTheme)}
+                    className="w-[172px] px-2 py-1 rounded-none bg-[#141A26] border border-[rgba(244,246,250,0.16)] text-[11px] font-semibold text-[#F4F6FA] focus:outline-none focus:border-[#C9A45C]"
+                  >
+                    <option value="upkeep">Upkeep (Obsidian &amp; Gold)</option>
+                    <option value="endstep">Endstep (native)</option>
                   </select>
                 </label>
                 <label
@@ -511,6 +559,7 @@ export function ConfigView({ config, onChange }: ConfigViewProps) {
                   [
                     ['highContrastHud', 'High-legibility Player Plates'],
                     ['enableHoverZoom', 'Card hover zoom in Graveyards'],
+                    ['hidePermanentAbilityGlow', 'Hide permanent ability glow'],
                   ] as const
                 ).map(([key, label]) => (
                   <label

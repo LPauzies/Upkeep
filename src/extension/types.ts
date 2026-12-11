@@ -24,8 +24,18 @@ export interface UpkeepShortcuts {
 }
 
 export type ColorblindMode = 'none' | 'deuteranopia' | 'tritanopia' | 'high-contrast';
+export type UpkeepTheme = 'upkeep' | 'endstep';
+export type TimelinePosition = 'midline' | 'above-hand';
 export type BattlefieldStyle = 'solid' | 'gradient';
-export type GraveyardLayout = 'stacked' | 'grid';
+export type GraveyardLayout = 'stacked' | 'compact2' | 'grid';
+export type PriorityHighlightMode =
+  | 'frame'
+  | 'panel'
+  | 'board'
+  | 'panel-board'
+  | 'half'
+  | 'half-panel'
+  | 'off';
 export type WindowAutoSwitchScope = 'manual' | 'format' | 'deck';
 export type WindowZoneId =
   | 'stack'
@@ -62,12 +72,15 @@ export interface UpkeepColors {
   lifeNormal: string;
   targetBar: string;
   undoButton: string;
+  priorityMe: string;
+  priorityOpp: string;
 }
 
 export interface UpkeepConfig {
   version: string;
   enabled: boolean;
   showMidlineTimeline: boolean;
+  timelinePosition: TimelinePosition;
   autoOpenLogsLeft: boolean;
   alwaysShowOpponentGraveyard: boolean;
   hideActionToasts: boolean;
@@ -78,10 +91,17 @@ export interface UpkeepConfig {
   graveyardWidth: number;
   hoverZoomScale: number;
   colorblindMode: ColorblindMode;
+  theme: UpkeepTheme;
   battlefieldStyle: BattlefieldStyle;
   battlefieldTexture: boolean;
+  hidePermanentAbilityGlow: boolean;
   graveyardLayout: GraveyardLayout;
+  slimRightRail: boolean;
+  graveyardAutoScroll: boolean;
   graveyardGroupDuplicates: boolean;
+  priorityHighlight: PriorityHighlightMode;
+  priorityPhaseBar: boolean;
+  floatingPriorityHud: boolean;
   perPlayerTurnCounter: boolean;
   colors: UpkeepColors;
   windowPersistence: WindowPersistenceConfig;

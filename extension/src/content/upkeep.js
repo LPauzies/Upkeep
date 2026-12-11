@@ -1396,9 +1396,12 @@
     }
 
     const preExistingDialogs = new Set(findOpenZoneDialogs());
-    const hasOpenModalDecision = Boolean(
-      document.querySelector('[role="dialog"][data-zone="decision-surface"], [data-zone="decision-surface"][data-upkeep-complex-decision="true"]')
-    );
+    // Live Endstep puts role="dialog" on normal left-rail decisions too — only defer auto-sync for
+    // floating modal decision dialogs outside the left rail or complex/input prompts.
+    const hasOpenModalDecision =
+      Array.from(document.querySelectorAll('[role="dialog"][data-zone="decision-surface"]')).some(
+        (el) => !el.closest('aside.wr-rail-left')
+      ) || Boolean(document.querySelector('[data-zone="decision-surface"][data-upkeep-complex-decision="true"]'));
     if (!force && (preExistingDialogs.size > 0 || hasOpenModalDecision || isBlockingModalOpen())) {
       return false;
     }
@@ -1972,22 +1975,12 @@
       chevron.textContent = gyState[owner].collapsed ? '▸' : '▾';
     });
 
-    const actions = document.createElement('div');
-    actions.className = 'upkeep-gy-actions';
-
-    const refreshBtn = document.createElement('button');
-    refreshBtn.type = 'button';
-    refreshBtn.className = 'upkeep-gy-icon-btn';
-    refreshBtn.title = `Sync ${titleText}`;
-    refreshBtn.setAttribute('aria-label', `Sync ${titleText}`);
-    refreshBtn.textContent = '↻';
-    refreshBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      peekGraveyard(owner, { force: true });
-    });
-    actions.appendChild(refreshBtn);
+    titleRow.appendChild(collapseBtn);
 
     if (includeDockToggle) {
+      const actions = document.createElement('div');
+      actions.className = 'upkeep-gy-actions';
+
       const layoutBtn = document.createElement('button');
       layoutBtn.type = 'button';
       layoutBtn.id = 'upkeep-gy-layout-btn';
@@ -2032,10 +2025,9 @@
         renderGraveyardsDock();
       });
       actions.appendChild(modeBtn);
-    }
 
-    titleRow.appendChild(collapseBtn);
-    titleRow.appendChild(actions);
+      titleRow.appendChild(actions);
+    }
 
     const metaRow = document.createElement('div');
     metaRow.className = 'upkeep-gy-meta-row';
@@ -2387,14 +2379,18 @@
     if (displayCards.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'upkeep-gy-empty';
-      empty.textContent = `${count} card${count > 1 ? 's' : ''} in graveyard.`;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'upkeep-gy-sync-btn';
-      btn.textContent = 'Sync cards now';
-      btn.addEventListener('click', () => peekGraveyard(owner, { force: true }));
-      empty.appendChild(document.createElement('br'));
-      empty.appendChild(btn);
+      empty.textContent = peekInFlight
+        ? `Syncing ${count} card${count > 1 ? 's' : ''}…`
+        : `${count} card${count > 1 ? 's' : ''} in graveyard.`;
+      if (!peekInFlight) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'upkeep-gy-sync-btn';
+        btn.textContent = 'Load cards';
+        btn.addEventListener('click', () => peekGraveyard(owner, { force: true }));
+        empty.appendChild(document.createElement('br'));
+        empty.appendChild(btn);
+      }
       listEl.appendChild(empty);
     } else {
       for (const card of displayCards) {

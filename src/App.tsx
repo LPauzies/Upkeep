@@ -70,11 +70,25 @@ function loadInitialConfig(): UpkeepConfig {
     return {
       ...DEFAULT_UPKEEP_CONFIG,
       ...parsed,
+      timelinePosition: parsed.timelinePosition === 'above-hand' ? 'above-hand' : 'midline',
       colorblindMode: mode,
+      theme: parsed.theme === 'endstep' ? 'endstep' : 'upkeep',
       battlefieldStyle: parsed.battlefieldStyle === 'gradient' ? 'gradient' : 'solid',
       battlefieldTexture: parsed.battlefieldTexture !== false,
-      graveyardLayout: parsed.graveyardLayout === 'grid' ? 'grid' : 'stacked',
+      hidePermanentAbilityGlow: Boolean(parsed.hidePermanentAbilityGlow),
+      graveyardLayout: ['stacked', 'compact2', 'grid'].includes(parsed.graveyardLayout)
+        ? parsed.graveyardLayout
+        : 'stacked',
+      slimRightRail: parsed.slimRightRail === true,
+      graveyardAutoScroll: parsed.graveyardAutoScroll === true,
       graveyardGroupDuplicates: parsed.graveyardGroupDuplicates === true,
+      priorityHighlight: ['frame', 'panel', 'board', 'panel-board', 'half', 'half-panel', 'off'].includes(
+        parsed.priorityHighlight
+      )
+        ? parsed.priorityHighlight
+        : 'panel',
+      priorityPhaseBar: Boolean(parsed.priorityPhaseBar),
+      floatingPriorityHud: Boolean(parsed.floatingPriorityHud),
       perPlayerTurnCounter: parsed.perPlayerTurnCounter !== false,
       colors: mergedColors,
       windowPersistence: mergeWindowPersistence(parsed.windowPersistence),
