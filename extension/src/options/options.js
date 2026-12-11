@@ -196,22 +196,30 @@
   ];
 
   const DEFAULT_SELECTORS = {
-    gameRoot: '[data-testid="game-root"], .wr-game-grid',
-    logsPanel: '[data-gamelog-panel], [data-zone="gamelog-display"]',
+    gameRoot: '[data-testid="game-root"], .wr-game-root, .wr-layout-root, .wr-game-grid',
+    logsPanel: '[data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"], [data-log-area]',
     logsToggleButton:
-      'button[aria-label*="open game log" i], button[aria-label*="game log" i]:not([aria-label*="close" i]), button[title*="game log" i]',
-    opponentGraveyardZone: 'button[data-zone-anchor="opp-graveyard"]',
-    selfGraveyardZone: 'button[data-zone-anchor="my-graveyard"]',
+      'button[data-log-opener], button[aria-label*="open game log" i], button[aria-label*="game log" i]:not([aria-label*="close" i]), button[title*="game log" i]',
+    opponentGraveyardZone:
+      'button[data-zone-anchor="opp-graveyard"], .wr-leaf[data-leaf="plate:opponent"] button.wr-tally-cell[aria-label*="graveyard" i], .wr-plate:not([data-me="true"]):not([data-player-anchor="me"]) button.wr-tally-cell[aria-label*="graveyard" i]',
+    selfGraveyardZone:
+      'button[data-zone-anchor="my-graveyard"], .wr-leaf[data-leaf="plate:viewer"] button.wr-tally-cell[aria-label*="graveyard" i], .wr-plate[data-me="true"] button.wr-tally-cell[aria-label*="graveyard" i]',
     opponentGraveyardCards:
       '[role="dialog"] [data-testid="card-img"], [data-zone*="graveyard" i] [data-testid="card-img"]',
     opponentLife: '[data-testid="opp-life"] .life-total',
-    opponentLibrary: '[data-player-anchor="opp"] [title="Library (deck) size"] [data-zone-count]',
-    opponentHand: '[data-zone-anchor="opp-hand"] [data-zone-count]',
-    opponentExile: 'button[data-zone-anchor="opp-exile"] [data-zone-count]',
+    opponentLibrary:
+      '[data-player-anchor="opp"] [title="Library (deck) size"] [data-zone-count], .wr-leaf[data-leaf="plate:opponent"] .wr-tally-cell[aria-label*="library" i] .wr-tally-n, .wr-plate:not([data-me="true"]):not([data-player-anchor="me"]) .wr-tally-cell[aria-label*="library" i] .wr-tally-n',
+    opponentHand:
+      '[data-zone-anchor="opp-hand"] [data-zone-count], .wr-leaf[data-leaf="plate:opponent"] .wr-tally-cell[aria-label*="hand" i] .wr-tally-n, .wr-plate:not([data-me="true"]):not([data-player-anchor="me"]) .wr-tally-cell[aria-label*="hand" i] .wr-tally-n',
+    opponentExile:
+      'button[data-zone-anchor="opp-exile"] [data-zone-count], .wr-leaf[data-leaf="plate:opponent"] button.wr-tally-cell[aria-label*="exile" i] .wr-tally-n, .wr-plate:not([data-me="true"]):not([data-player-anchor="me"]) button.wr-tally-cell[aria-label*="exile" i] .wr-tally-n',
     selfLife: '[data-testid="me-life"] .life-total',
-    selfLibrary: 'button[data-zone-anchor="my-library"] [data-zone-count]',
-    selfHand: '[data-player-anchor="me"] [title="Hand size"] .font-mono',
-    selfExile: 'button[data-zone-anchor="my-exile"] [data-zone-count]',
+    selfLibrary:
+      'button[data-zone-anchor="my-library"] [data-zone-count], .wr-leaf[data-leaf="plate:viewer"] .wr-tally-cell[aria-label*="library" i] .wr-tally-n, .wr-plate[data-me="true"] .wr-tally-cell[aria-label*="library" i] .wr-tally-n',
+    selfHand:
+      '[data-player-anchor="me"] [title="Hand size"] .font-mono, .wr-leaf[data-leaf="plate:viewer"] .wr-tally-cell[aria-label*="hand" i] .wr-tally-n, .wr-plate[data-me="true"] .wr-tally-cell[aria-label*="hand" i] .wr-tally-n',
+    selfExile:
+      'button[data-zone-anchor="my-exile"] [data-zone-count], .wr-leaf[data-leaf="plate:viewer"] button.wr-tally-cell[aria-label*="exile" i] .wr-tally-n, .wr-plate[data-me="true"] button.wr-tally-cell[aria-label*="exile" i] .wr-tally-n',
   };
 
   let current = {

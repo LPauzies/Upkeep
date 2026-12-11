@@ -26,51 +26,60 @@
   const WINDOW_ZONE_META = {
     stack: {
       sessionKey: 'wr-stack-geometry',
-      popoutSelector: '[data-stack-panel], [data-zone="stack-display"]',
+      popoutSelector: '[data-stack-panel], [data-zone="stack-display"], .wr-zone-panel[data-zone="stack-display"]',
     },
     myGraveyard: {
       sessionKey: 'wr-zone-popout-me:graveyard',
-      buttonSelector: 'button[data-zone-anchor="my-graveyard"]',
-      popoutSelector: '[data-zone="zone-popout-me:graveyard-display"]',
+      buttonSelector:
+        'button[data-zone-anchor="my-graveyard"], .wr-plate[data-me="true"] button.wr-tally-cell[aria-label*="graveyard" i], .wr-leaf[data-leaf="plate:viewer"] button.wr-tally-cell[aria-label*="graveyard" i]',
+      popoutSelector:
+        '[data-zone="zone-popout-me:graveyard-display"], .wr-zone-panel[data-zone*="me:graveyard" i]',
       isPopoutZone: true,
     },
     oppGraveyard: {
       sessionKey: 'wr-zone-popout-opp:graveyard',
-      buttonSelector: 'button[data-zone-anchor="opp-graveyard"]',
-      popoutSelector: '[data-zone="zone-popout-opp:graveyard-display"]',
+      buttonSelector:
+        'button[data-zone-anchor="opp-graveyard"], .wr-leaf[data-leaf="plate:opponent"] button.wr-tally-cell[aria-label*="graveyard" i], .wr-plate:not([data-me="true"]):not([data-player-anchor="me"]) button.wr-tally-cell[aria-label*="graveyard" i]',
+      popoutSelector:
+        '[data-zone="zone-popout-opp:graveyard-display"], .wr-zone-panel[data-zone*="opp:graveyard" i]',
       isPopoutZone: true,
     },
     myExile: {
       sessionKey: 'wr-zone-popout-me:exile',
-      buttonSelector: 'button[data-zone-anchor="my-exile"]',
-      popoutSelector: '[data-zone="zone-popout-me:exile-display"]',
+      buttonSelector:
+        'button[data-zone-anchor="my-exile"], .wr-plate[data-me="true"] button.wr-tally-cell[aria-label*="exile" i], .wr-leaf[data-leaf="plate:viewer"] button.wr-tally-cell[aria-label*="exile" i]',
+      popoutSelector: '[data-zone="zone-popout-me:exile-display"], .wr-zone-panel[data-zone*="me:exile" i]',
       isPopoutZone: true,
     },
     oppExile: {
       sessionKey: 'wr-zone-popout-opp:exile',
-      buttonSelector: 'button[data-zone-anchor="opp-exile"]',
-      popoutSelector: '[data-zone="zone-popout-opp:exile-display"]',
+      buttonSelector:
+        'button[data-zone-anchor="opp-exile"], .wr-leaf[data-leaf="plate:opponent"] button.wr-tally-cell[aria-label*="exile" i], .wr-plate:not([data-me="true"]):not([data-player-anchor="me"]) button.wr-tally-cell[aria-label*="exile" i]',
+      popoutSelector: '[data-zone="zone-popout-opp:exile-display"], .wr-zone-panel[data-zone*="opp:exile" i]',
       isPopoutZone: true,
     },
     myLibrary: {
       sessionKey: 'wr-zone-popout-me:library',
-      buttonSelector: 'button[data-zone-anchor="my-library"]',
-      popoutSelector: '[data-zone="zone-popout-me:library-display"]',
+      buttonSelector:
+        'button[data-zone-anchor="my-library"], .wr-plate[data-me="true"] button.wr-tally-cell[aria-label*="library" i], .wr-plate[data-me="true"] button.wr-tally-cell[aria-label*="deck" i], .wr-leaf[data-leaf="plate:viewer"] button.wr-tally-cell[aria-label*="library" i]',
+      popoutSelector: '[data-zone="zone-popout-me:library-display"], .wr-zone-panel[data-zone*="me:library" i]',
       isPopoutZone: true,
     },
     oppLibrary: {
       sessionKey: 'wr-zone-popout-opp:library',
-      buttonSelector: 'button[data-zone-anchor="opp-library"]',
-      popoutSelector: '[data-zone="zone-popout-opp:library-display"]',
+      buttonSelector:
+        'button[data-zone-anchor="opp-library"], .wr-leaf[data-leaf="plate:opponent"] button.wr-tally-cell[aria-label*="library" i], .wr-plate:not([data-me="true"]):not([data-player-anchor="me"]) button.wr-tally-cell[aria-label*="library" i]',
+      popoutSelector: '[data-zone="zone-popout-opp:library-display"], .wr-zone-panel[data-zone*="opp:library" i]',
       isPopoutZone: true,
     },
     gamelog: {
       sessionKey: 'wr-gamelog-geometry',
-      popoutSelector: '[data-gamelog-panel], [data-zone="gamelog-display"]',
+      popoutSelector: '[data-gamelog-panel], [data-zone="gamelog-display"], .wr-zone-panel[data-zone="gamelog-display"]',
     },
     revealTracker: {
       sessionKey: 'wr-reveal-tracker-geometry',
-      popoutSelector: '[data-reveal-tracker-panel], [data-zone="reveal-tracker-display"]',
+      popoutSelector:
+        '[data-reveal-tracker-panel], [data-zone="reveal-tracker-display"], [data-zone="reveal-display"]',
     },
   };
 
@@ -184,22 +193,30 @@
     windowPersistence: structuredClone(DEFAULT_WINDOW_PERSISTENCE),
     shortcuts: { toggleLogs: 'l', toggleGraveyard: 'g', toggleTheme: 'u' },
     selectors: {
-      gameRoot: '[data-testid="game-root"], .wr-game-grid',
-      logsPanel: '[data-gamelog-panel], [data-zone="gamelog-display"]',
+      gameRoot: '[data-testid="game-root"], .wr-game-root, .wr-layout-root, .wr-game-grid',
+      logsPanel: '[data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"], [data-log-area]',
       logsToggleButton:
-        'button[aria-label*="open game log" i], button[aria-label*="game log" i]:not([aria-label*="close" i]), button[title*="game log" i]',
-      opponentGraveyardZone: 'button[data-zone-anchor="opp-graveyard"]',
-      selfGraveyardZone: 'button[data-zone-anchor="my-graveyard"]',
+        'button[data-log-opener], button[aria-label*="open game log" i], button[aria-label*="game log" i]:not([aria-label*="close" i]), button[title*="game log" i]',
+      opponentGraveyardZone:
+        'button[data-zone-anchor="opp-graveyard"], .wr-leaf[data-leaf="plate:opponent"] button.wr-tally-cell[aria-label*="graveyard" i], .wr-plate:not([data-me="true"]):not([data-player-anchor="me"]) button.wr-tally-cell[aria-label*="graveyard" i]',
+      selfGraveyardZone:
+        'button[data-zone-anchor="my-graveyard"], .wr-leaf[data-leaf="plate:viewer"] button.wr-tally-cell[aria-label*="graveyard" i], .wr-plate[data-me="true"] button.wr-tally-cell[aria-label*="graveyard" i]',
       opponentGraveyardCards:
         '[role="dialog"] [data-testid="card-img"], [data-zone*="graveyard" i] [data-testid="card-img"]',
       opponentLife: '[data-testid="opp-life"] .life-total',
-      opponentLibrary: '[data-player-anchor="opp"] [title="Library (deck) size"] [data-zone-count]',
-      opponentHand: '[data-zone-anchor="opp-hand"] [data-zone-count]',
-      opponentExile: 'button[data-zone-anchor="opp-exile"] [data-zone-count]',
+      opponentLibrary:
+        '[data-player-anchor="opp"] [title="Library (deck) size"] [data-zone-count], .wr-leaf[data-leaf="plate:opponent"] .wr-tally-cell[aria-label*="library" i] .wr-tally-n, .wr-plate:not([data-me="true"]):not([data-player-anchor="me"]) .wr-tally-cell[aria-label*="library" i] .wr-tally-n',
+      opponentHand:
+        '[data-zone-anchor="opp-hand"] [data-zone-count], .wr-leaf[data-leaf="plate:opponent"] .wr-tally-cell[aria-label*="hand" i] .wr-tally-n, .wr-plate:not([data-me="true"]):not([data-player-anchor="me"]) .wr-tally-cell[aria-label*="hand" i] .wr-tally-n',
+      opponentExile:
+        'button[data-zone-anchor="opp-exile"] [data-zone-count], .wr-leaf[data-leaf="plate:opponent"] button.wr-tally-cell[aria-label*="exile" i] .wr-tally-n, .wr-plate:not([data-me="true"]):not([data-player-anchor="me"]) button.wr-tally-cell[aria-label*="exile" i] .wr-tally-n',
       selfLife: '[data-testid="me-life"] .life-total',
-      selfLibrary: 'button[data-zone-anchor="my-library"] [data-zone-count]',
-      selfHand: '[data-player-anchor="me"] [title="Hand size"] .font-mono',
-      selfExile: 'button[data-zone-anchor="my-exile"] [data-zone-count]',
+      selfLibrary:
+        'button[data-zone-anchor="my-library"] [data-zone-count], .wr-leaf[data-leaf="plate:viewer"] .wr-tally-cell[aria-label*="library" i] .wr-tally-n, .wr-plate[data-me="true"] .wr-tally-cell[aria-label*="library" i] .wr-tally-n',
+      selfHand:
+        '[data-player-anchor="me"] [title="Hand size"] .font-mono, .wr-leaf[data-leaf="plate:viewer"] .wr-tally-cell[aria-label*="hand" i] .wr-tally-n, .wr-plate[data-me="true"] .wr-tally-cell[aria-label*="hand" i] .wr-tally-n',
+      selfExile:
+        'button[data-zone-anchor="my-exile"] [data-zone-count], .wr-leaf[data-leaf="plate:viewer"] button.wr-tally-cell[aria-label*="exile" i] .wr-tally-n, .wr-plate[data-me="true"] button.wr-tally-cell[aria-label*="exile" i] .wr-tally-n',
     },
   };
 
@@ -339,27 +356,91 @@
     }
   }
 
+  function isLeafTreeLayout() {
+    return Boolean(document.querySelector('.wr-layout-root[data-layout-tree], .wr-leaf[data-leaf]'));
+  }
+
+  function getRightRailContainer() {
+    return document.querySelector('aside.wr-rail-right') || document.querySelector('.wr-leaf[data-leaf="phase"]');
+  }
+
+  function getBoardContainer() {
+    return document.querySelector('.wr-main-col') || document.querySelector('.wr-leaf[data-leaf="board"]');
+  }
+
+  function getNativeLogArea() {
+    return document.querySelector('[data-leaf="logArea"], [data-log-area], [data-testid="log-area"]');
+  }
+
+  function getLeftRailBounds() {
+    const legacyRail = document.querySelector('aside.wr-rail-left');
+    if (legacyRail) {
+      const r = legacyRail.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) return r;
+    }
+    const leaves = Array.from(
+      document.querySelectorAll(
+        '.wr-leaf[data-leaf="plate:opponent"], .wr-leaf[data-leaf="decision"], .wr-leaf[data-leaf="plate:viewer"], .wr-leaf[data-leaf="autopass"], .wr-leaf[data-leaf="logArea"]'
+      )
+    );
+    let left = Infinity;
+    let top = Infinity;
+    let right = -Infinity;
+    let bottom = -Infinity;
+    for (const leaf of leaves) {
+      const r = leaf.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      if (r.left < left) left = r.left;
+      if (r.top < top) top = r.top;
+      if (r.right > right) right = r.right;
+      if (r.bottom > bottom) bottom = r.bottom;
+    }
+    if (!Number.isFinite(left) || right <= left || bottom <= top) return null;
+    return { left, top, right, bottom, width: right - left, height: bottom - top };
+  }
+
   function getRailPlates(leftRail) {
     const rail = leftRail || document.querySelector('aside.wr-rail-left');
-    if (!rail) return { topPlate: null, bottomPlate: null };
-    const plates = Array.from(rail.querySelectorAll('.wr-plate'));
-    let topPlate = rail.querySelector('[data-player-anchor="opp"]');
-    let bottomPlate = rail.querySelector('[data-player-anchor="me"]');
+    if (rail) {
+      const plates = Array.from(rail.querySelectorAll('.wr-plate'));
+      let topPlate =
+        rail.querySelector('[data-player-anchor="opp"]') ||
+        rail.querySelector('.wr-plate:not([data-me="true"]):not([data-player-anchor="me"])');
+      let bottomPlate =
+        rail.querySelector('[data-player-anchor="me"]') || rail.querySelector('.wr-plate[data-me="true"]');
 
-    if (plates.length > 1) {
-      if (!topPlate) topPlate = plates.find((p) => p !== bottomPlate) || null;
-      if (!bottomPlate) bottomPlate = [...plates].reverse().find((p) => p !== topPlate) || null;
-    } else if (plates.length === 1 && !topPlate && !bottomPlate) {
-      // Single unlabeled plate in left rail (e.g. multiplayer / spectate): classify by vertical half
-      const railRect = rail.getBoundingClientRect();
-      const pRect = plates[0].getBoundingClientRect();
-      const isBottomHalf =
-        railRect.height > 0 && pRect.top + pRect.height / 2 >= railRect.top + railRect.height / 2;
-      if (isBottomHalf) bottomPlate = plates[0];
-      else topPlate = plates[0];
+      if (plates.length > 1) {
+        if (!topPlate) topPlate = plates.find((p) => p !== bottomPlate) || null;
+        if (!bottomPlate) bottomPlate = [...plates].reverse().find((p) => p !== topPlate) || null;
+      } else if (plates.length === 1 && !topPlate && !bottomPlate) {
+        // Single unlabeled plate in left rail (e.g. multiplayer / spectate): classify by vertical half
+        const railRect = rail.getBoundingClientRect();
+        const pRect = plates[0].getBoundingClientRect();
+        const isBottomHalf =
+          railRect.height > 0 && pRect.top + pRect.height / 2 >= railRect.top + railRect.height / 2;
+        if (isBottomHalf) bottomPlate = plates[0];
+        else topPlate = plates[0];
+      }
+
+      // Never return the same plate for both top and bottom (Commander has only bottomPlate in left rail)
+      if (topPlate && topPlate === bottomPlate) {
+        topPlate = null;
+      }
+      return { topPlate, bottomPlate };
     }
 
-    // Never return the same plate for both top and bottom (Commander has only bottomPlate in left rail)
+    // Endstep Leaf-Tree layout: plates live inside dedicated .wr-leaf containers
+    let topPlate =
+      document.querySelector('.wr-leaf[data-leaf="plate:opponent"] .wr-plate') ||
+      document.querySelector('.wr-leaf[data-leaf="plate:opponent"]') ||
+      document.querySelector('[data-player-anchor="opp"]') ||
+      document.querySelector('.wr-plate:not([data-me="true"]):not([data-player-anchor="me"])');
+    let bottomPlate =
+      document.querySelector('.wr-leaf[data-leaf="plate:viewer"] .wr-plate') ||
+      document.querySelector('.wr-leaf[data-leaf="plate:viewer"]') ||
+      document.querySelector('[data-player-anchor="me"]') ||
+      document.querySelector('.wr-plate[data-me="true"]');
+
     if (topPlate && topPlate === bottomPlate) {
       topPlate = null;
     }
@@ -371,6 +452,8 @@
     const el =
       document.querySelector('[data-player-anchor="opp"] .wr-player-nameplate') ||
       document.querySelector('[data-player-anchor="opp"] [title]') ||
+      document.querySelector('.wr-leaf[data-leaf="plate:opponent"] .wr-player-nameplate') ||
+      document.querySelector('.wr-plate:not([data-me="true"]):not([data-player-anchor="me"]) .wr-player-nameplate') ||
       topPlate?.querySelector('.wr-player-nameplate') ||
       topPlate?.querySelector('[title]');
     return (el?.textContent || '').trim();
@@ -381,6 +464,8 @@
     const el =
       document.querySelector('[data-player-anchor="me"] .wr-player-nameplate') ||
       document.querySelector('[data-player-anchor="me"] [title]') ||
+      document.querySelector('.wr-leaf[data-leaf="plate:viewer"] .wr-player-nameplate') ||
+      document.querySelector('.wr-plate[data-me="true"] .wr-player-nameplate') ||
       bottomPlate?.querySelector('.wr-player-nameplate') ||
       bottomPlate?.querySelector('[title]');
     return (el?.textContent || '').trim();
@@ -391,18 +476,26 @@
       const direct = querySafe(config.selectors.opponentGraveyardZone || 'button[data-zone-anchor="opp-graveyard"]');
       if (direct) return direct;
       const { topPlate } = getRailPlates();
-      return topPlate?.querySelector('button[data-zone-anchor*="graveyard" i], button[aria-label*="graveyard" i]') || null;
+      return (
+        topPlate?.querySelector(
+          'button[data-zone-anchor*="graveyard" i], button.wr-tally-cell[aria-label*="graveyard" i], button[aria-label*="graveyard" i]'
+        ) || null
+      );
     }
     const direct = querySafe(config.selectors.selfGraveyardZone || 'button[data-zone-anchor="my-graveyard"]');
     if (direct) return direct;
     const { bottomPlate } = getRailPlates();
-    return bottomPlate?.querySelector('button[data-zone-anchor*="graveyard" i], button[aria-label*="graveyard" i]') || null;
+    return (
+      bottomPlate?.querySelector(
+        'button[data-zone-anchor*="graveyard" i], button.wr-tally-cell[aria-label*="graveyard" i], button[aria-label*="graveyard" i]'
+      ) || null
+    );
   }
 
   function getAuthoritativeGyCount(owner) {
     const btn = getGraveyardButton(owner);
     if (!btn) return 0;
-    const countNode = btn.querySelector('[data-zone-count]');
+    const countNode = btn.querySelector('[data-zone-count], .wr-tally-n');
     const raw = countNode ? countNode.textContent : btn.getAttribute('aria-label') || btn.textContent || '0';
     const m = String(raw).match(/\d+/);
     return m ? parseInt(m[0], 10) : 0;
@@ -529,8 +622,10 @@
         } catch (_) {}
       }
       if (!name || name.startsWith('{') || name === 'Hidden card') return;
-      const inOpp = Boolean(img.closest('[data-half="opp"]'));
-      const inSelf = Boolean(img.closest('[data-half="self"], [data-half="me"], [data-zone="hand"], .wr-hand-card'));
+      const inOpp = Boolean(img.closest('[data-half="opp"], [data-board-view="other"]'));
+      const inSelf = Boolean(
+        img.closest('[data-half="self"], [data-half="me"], [data-board-view="own"], [data-zone="hand"], .wr-hand-card')
+      );
       const owner = inOpp ? 'opp' : inSelf ? 'self' : 'any';
       recordCardMeta(owner, name, src, [], '');
     });
@@ -644,6 +739,34 @@
     };
   }
 
+  const LEGACY_DEFAULT_SELECTORS = {
+    gameRoot: '[data-testid="game-root"], .wr-game-grid',
+    logsPanel: '[data-gamelog-panel], [data-zone="gamelog-display"]',
+    logsToggleButton:
+      'button[aria-label*="open game log" i], button[aria-label*="game log" i]:not([aria-label*="close" i]), button[title*="game log" i]',
+    opponentGraveyardZone: 'button[data-zone-anchor="opp-graveyard"]',
+    selfGraveyardZone: 'button[data-zone-anchor="my-graveyard"]',
+    opponentLibrary: '[data-player-anchor="opp"] [title="Library (deck) size"] [data-zone-count]',
+    opponentHand: '[data-zone-anchor="opp-hand"] [data-zone-count]',
+    opponentExile: 'button[data-zone-anchor="opp-exile"] [data-zone-count]',
+    selfLibrary: 'button[data-zone-anchor="my-library"] [data-zone-count]',
+    selfHand: '[data-player-anchor="me"] [title="Hand size"] .font-mono',
+    selfExile: 'button[data-zone-anchor="my-exile"] [data-zone-count]',
+  };
+
+  function mergeSelectors(savedSelectors) {
+    const merged = { ...DEFAULT_CONFIG.selectors };
+    if (!savedSelectors || typeof savedSelectors !== 'object') return merged;
+    for (const [key, val] of Object.entries(savedSelectors)) {
+      if (typeof val !== 'string' || !val.trim()) continue;
+      if (LEGACY_DEFAULT_SELECTORS[key] && val.trim() === LEGACY_DEFAULT_SELECTORS[key]) {
+        continue;
+      }
+      merged[key] = val;
+    }
+    return merged;
+  }
+
   function mergeConfig(saved) {
     if (!saved || typeof saved !== 'object') return structuredClone(DEFAULT_CONFIG);
     const cbMode = Object.prototype.hasOwnProperty.call(COLOR_PRESETS, saved.colorblindMode)
@@ -677,7 +800,7 @@
       colors: mergedColors,
       windowPersistence: mergeWindowPersistence(saved.windowPersistence),
       shortcuts: { ...DEFAULT_CONFIG.shortcuts, ...(saved.shortcuts || {}) },
-      selectors: { ...DEFAULT_CONFIG.selectors, ...(saved.selectors || {}) },
+      selectors: mergeSelectors(saved.selectors),
     };
   }
 
@@ -1400,7 +1523,7 @@
     // floating modal decision dialogs outside the left rail or complex/input prompts.
     const hasOpenModalDecision =
       Array.from(document.querySelectorAll('[role="dialog"][data-zone="decision-surface"]')).some(
-        (el) => !el.closest('aside.wr-rail-left')
+        (el) => !el.closest('aside.wr-rail-left, .wr-leaf[data-leaf="decision"]')
       ) || Boolean(document.querySelector('[data-zone="decision-surface"][data-upkeep-complex-decision="true"]'));
     if (!force && (preExistingDialogs.size > 0 || hasOpenModalDecision || isBlockingModalOpen())) {
       return false;
@@ -1466,8 +1589,8 @@
   function findOpenNativeGraveyardContainer(owner) {
     const popoutSelector =
       owner === 'self'
-        ? '[data-zone="zone-popout-me:graveyard-display"]'
-        : '[data-zone="zone-popout-opp:graveyard-display"]';
+        ? '[data-zone="zone-popout-me:graveyard-display"], .wr-zone-panel[data-zone*="me:graveyard" i]'
+        : '[data-zone="zone-popout-opp:graveyard-display"], .wr-zone-panel[data-zone*="opp:graveyard" i]';
     const popout = querySafe(popoutSelector);
     if (popout) {
       const st = window.getComputedStyle(popout);
@@ -1750,7 +1873,9 @@
   // ==========================================================================
   function parseGraveyardFromLog(owner, authoritativeCount) {
     if (authoritativeCount === 0) return [];
-    const logRoot = document.querySelector('[data-gamelog-panel] [role="log"]');
+    const logRoot = document.querySelector(
+      '[data-gamelog-panel] [role="log"], [data-zone="gamelog-display"] [role="log"], [data-leaf="logArea"] [role="log"], [data-log-area] [role="log"]'
+    );
     if (!logRoot) return [];
 
     const targetActor = owner === 'opp' ? 'opp' : 'me';
@@ -1764,8 +1889,8 @@
 
     const halfSelector =
       owner === 'opp'
-        ? '[data-half="opp"] [data-testid="card-img"]'
-        : '[data-half="self"] [data-testid="card-img"], [data-half="me"] [data-testid="card-img"]';
+        ? '[data-half="opp"] [data-testid="card-img"], [data-board-view="other"] [data-testid="card-img"]'
+        : '[data-half="self"] [data-testid="card-img"], [data-half="me"] [data-testid="card-img"], [data-board-view="own"] [data-testid="card-img"]';
     const boardCardNames = new Set(
       Array.from(document.querySelectorAll(halfSelector))
         .map((img) => (img.getAttribute('alt') || '').trim().toLowerCase())
@@ -2090,11 +2215,11 @@
     dock.dataset.hidden = shouldShow ? 'false' : 'true';
     dock.dataset.mode = gyDockMode;
 
-    const rightRail = document.querySelector('aside.wr-rail-right');
+    const rightRail = getRightRailContainer();
     if (shouldShow && gyDockMode === 'docked' && rightRail) {
       document.documentElement.dataset.upkeepGyDocked = 'true';
       const phaseBar = rightRail.querySelector('.wr-phase-bar');
-      if (phaseBar) {
+      if (phaseBar && phaseBar.parentElement === rightRail) {
         if (dock.parentElement !== rightRail || phaseBar.nextElementSibling !== dock) {
           rightRail.insertBefore(dock, phaseBar.nextSibling);
         }
@@ -2514,7 +2639,14 @@
   // ==========================================================================
   function findNativeLogOpenButton() {
     const direct = querySafe(config.selectors.logsToggleButton);
-    if (direct && !direct.closest('[data-testid="tablet-log-dock"]') && !direct.closest('[data-gamelog-panel]')) {
+    if (
+      direct &&
+      !direct.closest('[data-testid="tablet-log-dock"]') &&
+      !direct.closest('[data-gamelog-panel]') &&
+      !direct.closest('[data-zone="gamelog-display"]') &&
+      !direct.closest('[data-leaf="logArea"]') &&
+      !direct.closest('[data-log-area]')
+    ) {
       return direct;
     }
 
@@ -2522,10 +2654,14 @@
     for (const btn of buttons) {
       if (btn.closest('[data-testid="tablet-log-dock"]')) continue;
       if (btn.closest('[data-gamelog-panel]')) continue;
+      if (btn.closest('[data-zone="gamelog-display"]')) continue;
+      if (btn.closest('[data-leaf="logArea"]')) continue;
+      if (btn.closest('[data-log-area]')) continue;
       if (btn.closest('#upkeep-graveyards-dock')) continue;
       const aria = (btn.getAttribute('aria-label') || '').toLowerCase();
       const text = (btn.textContent || '').trim().toLowerCase();
       if (
+        btn.hasAttribute('data-log-opener') ||
         text === 'log' ||
         text === 'logs' ||
         text === 'game log' ||
@@ -2538,7 +2674,7 @@
     return null;
   }
 
-  function enhanceLogPanelControls(logPanel) {
+  function enhanceLogPanelControls(logPanel, { allowDockBtn = true } = {}) {
     if (!logPanel || logPanel.dataset.upkeepBound === 'true') return;
     logPanel.dataset.upkeepBound = 'true';
 
@@ -2551,7 +2687,12 @@
       });
     }
 
-    const titlebar = logPanel.querySelector('[data-gamelog-titlebar]');
+    const isNativeLeafLog =
+      logPanel.matches('[data-leaf="logArea"], [data-log-area], [data-testid="log-area"]') ||
+      Boolean(logPanel.closest('[data-leaf="logArea"]'));
+    if (!allowDockBtn || isNativeLeafLog) return;
+
+    const titlebar = logPanel.querySelector('[data-gamelog-titlebar], .wr-zone-header');
     const actionsBox = titlebar?.lastElementChild;
     if (actionsBox && !titlebar.querySelector('.upkeep-log-dock-btn')) {
       const dockBtn = document.createElement('button');
@@ -2735,7 +2876,10 @@
   function enhanceAutoPassBar() {
     verifyActiveTooltip();
 
-    const autoPassEl = document.querySelector('aside.wr-rail-left [aria-label="Pass priority shortcuts"]');
+    const autoPassEl =
+      document.querySelector(
+        'aside.wr-rail-left [aria-label="Pass priority shortcuts"], .wr-leaf[data-leaf="autopass"] [aria-label="Pass priority shortcuts"], [aria-label="Pass priority shortcuts"]'
+      ) || document.querySelector('.wr-leaf[data-leaf="autopass"]');
     if (!autoPassEl) {
       hideUpkeepTooltip();
       return;
@@ -2855,12 +2999,23 @@
   }
 
   function enhanceWaitingCard() {
-    const pendingGroup = document.querySelector('aside.wr-rail-left [aria-label="Pending actions"]');
+    const pendingGroup = document.querySelector(
+      'aside.wr-rail-left [aria-label="Pending actions"], .wr-leaf[data-leaf="decision"] [aria-label="Pending actions"], .wr-leaf[data-leaf="decision"]'
+    );
     if (!pendingGroup) return;
+
+    // Never tag idle or aria-hidden surfaces as waiting cards
+    const idleSurface = pendingGroup.querySelector(
+      '[data-zone="decision-surface"][data-state="idle"], [data-zone="decision-surface"][aria-hidden="true"]'
+    );
+    if (idleSurface) {
+      delete idleSurface.dataset.upkeepWaiting;
+      delete idleSurface.dataset.upkeepWaitingSelf;
+    }
 
     // Clean up stale waiting tags if Endstep reused the node for an active decision
     const activeDecision = pendingGroup.querySelector(
-      '[data-zone="decision-surface"][role="dialog"], [data-zone="decision-surface"].wr-ds-active'
+      '[data-zone="decision-surface"][role="dialog"]:not([data-state="idle"]):not([data-state="waiting"]), [data-zone="decision-surface"].wr-ds-active:not([data-state="idle"]):not([data-state="waiting"]), [data-zone="decision-surface"][data-state="question"], [data-zone="decision-surface"][data-state="board"], [data-zone="decision-surface"][data-state="elsewhere"], [data-zone="decision-surface"].pk-frame:not([data-state="idle"]):not([data-state="waiting"]):not([role="status"])'
     );
     if (activeDecision) {
       delete activeDecision.dataset.upkeepWaiting;
@@ -2868,14 +3023,18 @@
       return;
     }
 
-    let waitingCard = pendingGroup.querySelector('[data-zone="decision-surface"][role="status"]');
+    let waitingCard = pendingGroup.querySelector(
+      '[data-zone="decision-surface"][role="status"], [data-zone="decision-surface"][data-state="waiting"]'
+    );
     if (!waitingCard) {
       const stack = pendingGroup.firstElementChild || pendingGroup;
       const candidates = Array.from(stack.children).filter(
         (el) =>
           el.getAttribute('aria-label') !== 'Pass priority shortcuts' &&
+          el.getAttribute('data-state') !== 'idle' &&
+          el.getAttribute('aria-hidden') !== 'true' &&
           !el.querySelector('[aria-label="Pass priority shortcuts"]') &&
-          !el.querySelector('.wr-ds-body')
+          !el.querySelector('.wr-ds-body, .pk-body, .pk-frame-body')
       );
       waitingCard = candidates.find((el) => /\bwaiting\b/i.test((el.textContent || '').trim())) || null;
     }
@@ -2910,7 +3069,7 @@
     // Between games (sideboarding) nothing on the board is actionable.
     if (document.querySelector(SIDEBOARD_SELECTOR)) return false;
     const surfaces = document.querySelectorAll(
-      '[data-zone="decision-surface"]:not([role="status"]):not([data-upkeep-waiting="true"])'
+      '[data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([aria-hidden="true"]):not([data-upkeep-waiting="true"])'
     );
     for (const el of surfaces) {
       if (isElementShown(el)) return true;
@@ -2925,8 +3084,14 @@
     if (document.querySelector(SIDEBOARD_SELECTOR)) return false;
     const { topPlate } = getRailPlates();
     if (topPlate?.getAttribute('data-deciding') === 'true') return true;
-    if (document.querySelector('.wr-plate[data-deciding="true"]:not([data-player-anchor="me"])')) return true;
-    return isElementShown(document.querySelector('[data-upkeep-waiting="true"]:not([data-upkeep-waiting-self="true"])'));
+    if (document.querySelector('.wr-plate[data-deciding="true"]:not([data-player-anchor="me"]):not([data-me="true"])')) {
+      return true;
+    }
+    return isElementShown(
+      document.querySelector(
+        '[data-zone="decision-surface"][data-state="waiting"]:not([data-upkeep-waiting-self="true"]), [data-upkeep-waiting="true"]:not([data-upkeep-waiting-self="true"])'
+      )
+    );
   }
 
   // Slim right rail parks Endstep's fullscreen button at the top-right corner of the left rail.
@@ -2938,9 +3103,9 @@
       }
       return;
     }
-    const rail = document.querySelector('aside.wr-rail-left');
-    if (!rail) return;
-    const edge = `${Math.round(rail.getBoundingClientRect().right)}px`;
+    const railBounds = getLeftRailBounds();
+    if (!railBounds) return;
+    const edge = `${Math.round(railBounds.right)}px`;
     if (root.style.getPropertyValue('--upkeep-left-rail-right') !== edge) {
       root.style.setProperty('--upkeep-left-rail-right', edge);
     }
@@ -2970,11 +3135,12 @@
     const halfMode = mode === 'half' || mode === 'half-panel';
     const owner = on ? 'me' : halfMode && oppAction ? 'opp' : '';
     let target = null;
+    const boardContainer = getBoardContainer();
     if (owner && halfMode) {
-      const half = `[data-half="${owner === 'me' ? 'self' : 'opp'}"]`;
-      target = document.querySelector(`.wr-main-col ${half}`) || document.querySelector(half);
+      const half = owner === 'me' ? '[data-half="self"], [data-board-view="own"]' : '[data-half="opp"], [data-board-view="other"]';
+      target = boardContainer?.querySelector(half) || document.querySelector(half);
     } else if (on && (mode === 'board' || mode === 'panel-board')) {
-      target = document.querySelector('.wr-main-col');
+      target = boardContainer;
     }
     const vignette = target ? owner : '';
     if ((root.dataset.upkeepVignette || '') !== vignette) {
@@ -3110,7 +3276,7 @@
       hud.style.left = `${clamped.left}px`;
       hud.style.top = `${clamped.top}px`;
     } else {
-      const mainCol = document.querySelector('.wr-main-col');
+      const mainCol = getBoardContainer();
       const rect = mainCol?.getBoundingClientRect();
       const defaultLeft = rect && rect.width > 240
         ? rect.left + Math.round((rect.width - 244) / 2)
@@ -3209,10 +3375,16 @@
       let promptText = '';
       if (owner === 'me') {
         const surface = document.querySelector(
-          'aside.wr-rail-left [data-zone="decision-surface"]:not([role="status"]):not([data-upkeep-waiting="true"])'
+          'aside.wr-rail-left [data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([aria-hidden="true"]):not([data-upkeep-waiting="true"]), .wr-leaf[data-leaf="decision"] [data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([aria-hidden="true"]):not([data-upkeep-waiting="true"]), [data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([aria-hidden="true"]):not([data-upkeep-waiting="true"])'
         );
-        const title = (surface?.querySelector('.wr-ds-title')?.textContent || '').replace(/\s+/g, ' ').trim();
-        const msg = (surface?.querySelector('.wr-ds-message')?.textContent || '').replace(/\s+/g, ' ').trim();
+        const title = (
+          surface?.querySelector('.wr-ds-title, .at-card-title, .bp-dmg-head')?.textContent || ''
+        )
+          .replace(/\s+/g, ' ')
+          .trim();
+        const msg = (surface?.querySelector('.wr-ds-message, .at-card-question')?.textContent || '')
+          .replace(/\s+/g, ' ')
+          .trim();
         promptText = title || msg || 'Your call';
       } else if (owner === 'opp') {
         const oppName = getOpponentName();
@@ -3291,8 +3463,8 @@
 
   function measureDecisionNaturalHeight(activeSurface) {
     if (!activeSurface) return 0;
-    const bannerEl = activeSurface.querySelector('.wr-ds-banner');
-    const bodyEl = activeSurface.querySelector('.wr-ds-body');
+    const bannerEl = activeSurface.querySelector('.wr-ds-banner, .pk-frame-head');
+    const bodyEl = activeSurface.querySelector('.wr-ds-body, .pk-frame-body, .pk-body');
     const bannerH = bannerEl
       ? Math.max(24, Math.ceil(bannerEl.getBoundingClientRect().height || 28))
       : 28;
@@ -3342,11 +3514,17 @@
 
   function buildDecisionFingerprint(activeSurface, railWidth, totalSharedSpace) {
     if (!activeSurface) return `none|${Math.round(railWidth)}|${totalSharedSpace}`;
-    const title = (activeSurface.querySelector('.wr-ds-title')?.textContent || '').replace(/\s+/g, ' ').trim();
-    const msg = (activeSurface.querySelector('.wr-ds-message')?.textContent || '').replace(/\s+/g, ' ').trim();
+    const title = (activeSurface.querySelector('.wr-ds-title, .at-card-title')?.textContent || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const msg = (activeSurface.querySelector('.wr-ds-message, .at-card-question')?.textContent || '')
+      .replace(/\s+/g, ' ')
+      .trim();
     const btnCount = activeSurface.querySelectorAll('button').length;
     const inputCount = activeSurface.querySelectorAll('input, [role="checkbox"], [role="radio"], [role="option"]').length;
-    const actionsText = (activeSurface.querySelector('.wr-ds-actions')?.textContent || '').replace(/\s+/g, ' ').trim();
+    const actionsText = (activeSurface.querySelector('.wr-ds-actions, .pk-frame-foot')?.textContent || '')
+      .replace(/\s+/g, ' ')
+      .trim();
     const isComplex = activeSurface.dataset.upkeepComplexDecision === 'true' ? '1' : '0';
     return [
       title,
@@ -3375,16 +3553,45 @@
     }
 
     const leftRail = document.querySelector('aside.wr-rail-left');
-    const { topPlate: oppPlate, bottomPlate: selfPlate } = getRailPlates(leftRail);
-    const pendingGroup = leftRail?.querySelector('[aria-label="Pending actions"]');
-    const autoPassEl = pendingGroup?.querySelector('[aria-label="Pass priority shortcuts"]');
-
-    const logPanel = querySafe(config.selectors.logsPanel);
+    const nativeLogArea = getNativeLogArea();
+    const floatingLogPanel = document.querySelector('[data-gamelog-panel], [data-zone="gamelog-display"]');
     const savedLogFloating = Boolean(
       isWindowPersistenceActive() &&
         config.windowPersistence?.zones?.gamelog?.persistState &&
         getActiveLayoutProfile()?.windows?.gamelog?.state === 'floating'
     );
+
+    // Endstep Leaf-Tree layout natively places both [data-leaf="decision"] and [data-leaf="logArea"]
+    // with its own ResizeObserver solver — cooperate instead of overriding with fixed coordinates.
+    if (!leftRail && (isLeafTreeLayout() || nativeLogArea)) {
+      root.dataset.upkeepLogsDocked = 'false';
+      root.dataset.upkeepLogSqueezed = 'false';
+      root.style.removeProperty('--upkeep-ds-height');
+      root.style.removeProperty('--upkeep-ds-max-height');
+      lastValidLogGeom = null;
+      lastDecisionFingerprint = '';
+      lastDecisionStableHeight = 0;
+
+      if (nativeLogArea) {
+        enhanceLogPanelControls(nativeLogArea, { allowDockBtn: false });
+      }
+      if (floatingLogPanel) {
+        enhanceLogPanelControls(floatingLogPanel, { allowDockBtn: false });
+      } else if (!nativeLogArea && (config.autoOpenLogsLeft || savedLogFloating) && !userClosedLog && logAutoOpenAttempts < 8) {
+        const openBtn = findNativeLogOpenButton();
+        if (openBtn) {
+          logAutoOpenAttempts += 1;
+          openBtn.click();
+        }
+      }
+      return;
+    }
+
+    const { topPlate: oppPlate, bottomPlate: selfPlate } = getRailPlates(leftRail);
+    const pendingGroup = leftRail?.querySelector('[aria-label="Pending actions"]');
+    const autoPassEl = pendingGroup?.querySelector('[aria-label="Pass priority shortcuts"]');
+
+    const logPanel = floatingLogPanel || querySafe(config.selectors.logsPanel);
     if (!logPanel) {
       if ((config.autoOpenLogsLeft || savedLogFloating) && !userClosedLog && logAutoOpenAttempts < 8) {
         const openBtn = findNativeLogOpenButton();
@@ -3394,7 +3601,7 @@
         }
       }
     } else {
-      enhanceLogPanelControls(logPanel);
+      enhanceLogPanelControls(logPanel, { allowDockBtn: true });
     }
 
     const wantsLogDocked = Boolean(logPanel && config.autoOpenLogsLeft && !userUndockedLog);
@@ -3653,7 +3860,7 @@
   }
 
   function syncStackPanel() {
-    const mainCol = document.querySelector('.wr-main-col');
+    const mainCol = getBoardContainer();
     if (mainCol) {
       const rect = mainCol.getBoundingClientRect();
       document.documentElement.style.setProperty('--upkeep-stack-left', `${Math.round(rect.left + 10)}px`);
@@ -3693,8 +3900,8 @@
   // ==========================================================================
   function syncGameNoticesPosition() {
     const root = document.documentElement;
-    const mainCol = document.querySelector('.wr-main-col');
-    const rightRail = document.querySelector('aside.wr-rail-right');
+    const mainCol = getBoardContainer();
+    const rightRail = getRightRailContainer();
     if (!mainCol && !rightRail) return;
 
     const vw = window.innerWidth;
@@ -3737,7 +3944,7 @@
     }
 
     const PROTECTED_NOTICE_SEL =
-      '[data-testid="chip-column"], [data-testid="notice-chip"], .es-al-stack, .es-notices, [role="dialog"], [role="alertdialog"], [data-zone="decision-surface"]';
+      '[data-testid="chip-column"], [data-testid="notice-chip"], [data-testid="notice"], [data-testid="notice-row"], [data-testid="toast"], .es-al-stack, .es-notices, [role="dialog"], [role="alertdialog"], [data-zone="decision-surface"]';
 
     const toastCandidates = document.querySelectorAll(
       '#root > div.fixed.pointer-events-none, [data-testid*="toast" i], [data-testid*="action-toast" i], [data-testid*="notification" i]'
@@ -3765,7 +3972,9 @@
   // ==========================================================================
   function syncPhaseTimeline() {
     const root = document.documentElement;
-    const nativePhaseBar = document.querySelector('aside.wr-rail-right .wr-phase-bar--vertical');
+    const rightRail = getRightRailContainer();
+    const nativePhaseBar =
+      rightRail?.querySelector('.wr-phase-bar--vertical') || document.querySelector('.wr-phase-bar--vertical');
     const nativeRail = nativePhaseBar?.querySelector('.wr-pb-rail');
 
     if (!config.enabled || !config.showMidlineTimeline || !isGameRoute() || !nativePhaseBar || !nativeRail) {
@@ -3775,17 +3984,19 @@
     }
 
     const pos = config.timelinePosition === 'above-hand' ? 'above-hand' : 'midline';
-    const midline = document.querySelector('.wr-main-col > [style*="--gradient-midline"]');
+    const mainCol = getBoardContainer();
+    const midline = document.querySelector(
+      '.wr-main-col > [style*="--gradient-midline"], .wr-leaf[data-leaf="board"] [style*="--gradient-midline"], [style*="--gradient-midline"]'
+    );
+    const tlHeight = root.dataset.upkeepCompactH === 'true' ? 40 : 46;
 
     if (pos === 'above-hand') {
-      const mainCol = document.querySelector('.wr-main-col');
-      const handAnchor =
-        document.querySelector('.wr-main-col > [data-hand-resize-handle]') ||
-        document.querySelector('.wr-main-col > .zone-hand');
+      const handAnchor = document.querySelector(
+        '.wr-main-col > [data-hand-resize-handle], .wr-main-col > .zone-hand, .wr-leaf[data-leaf="hand"], [data-zone="hand"]'
+      );
       if (mainCol && handAnchor) {
         root.dataset.upkeepTimeline = 'true';
         root.dataset.upkeepTimelinePos = 'above-hand';
-        const tlHeight = root.dataset.upkeepCompactH === 'true' ? 40 : 46;
         const colRect = mainCol.getBoundingClientRect();
         const anchorRect = handAnchor.getBoundingClientRect();
         if (colRect.width > 120 && anchorRect.top > 0) {
@@ -3802,22 +4013,39 @@
       }
     }
 
-    if (!midline) {
-      root.dataset.upkeepTimeline = 'false';
-      delete root.dataset.upkeepTimelinePos;
+    if (midline) {
+      root.dataset.upkeepTimeline = 'true';
+      root.dataset.upkeepTimelinePos = 'midline';
+      // Lock the REAL Endstep .wr-pb-rail pixel-for-pixel onto the reserved battlefield midline
+      const rect = midline.getBoundingClientRect();
+      if (rect.width > 120 && rect.height >= 20) {
+        setRootPropIfChanged(root, '--upkeep-tl-left', `${Math.round(rect.left)}px`);
+        setRootPropIfChanged(root, '--upkeep-tl-top', `${Math.round(rect.top)}px`);
+        setRootPropIfChanged(root, '--upkeep-tl-width', `${Math.round(rect.width)}px`);
+      }
       return;
     }
 
-    root.dataset.upkeepTimeline = 'true';
-    root.dataset.upkeepTimelinePos = 'midline';
-
-    // Lock the REAL Endstep .wr-pb-rail pixel-for-pixel onto the reserved battlefield midline
-    const rect = midline.getBoundingClientRect();
-    if (rect.width > 120 && rect.height >= 20) {
-      setRootPropIfChanged(root, '--upkeep-tl-left', `${Math.round(rect.left)}px`);
-      setRootPropIfChanged(root, '--upkeep-tl-top', `${Math.round(rect.top)}px`);
-      setRootPropIfChanged(root, '--upkeep-tl-width', `${Math.round(rect.width)}px`);
+    // Leaf-Tree fallback when no explicit --gradient-midline divider exists: anchor at seam between other/own halves
+    const otherHalf = document.querySelector('[data-board-view="other"], [data-half="opp"]');
+    const ownHalf = document.querySelector('[data-board-view="own"], [data-half="self"]');
+    if (mainCol && otherHalf && ownHalf) {
+      const colRect = mainCol.getBoundingClientRect();
+      const otherRect = otherHalf.getBoundingClientRect();
+      const ownRect = ownHalf.getBoundingClientRect();
+      if (colRect.width > 120 && otherRect.height > 0 && ownRect.height > 0) {
+        root.dataset.upkeepTimeline = 'true';
+        root.dataset.upkeepTimelinePos = 'midline';
+        const seamY = Math.round((otherRect.bottom + ownRect.top) / 2 - tlHeight / 2);
+        setRootPropIfChanged(root, '--upkeep-tl-left', `${Math.round(colRect.left)}px`);
+        setRootPropIfChanged(root, '--upkeep-tl-top', `${Math.max(0, seamY)}px`);
+        setRootPropIfChanged(root, '--upkeep-tl-width', `${Math.round(colRect.width)}px`);
+        return;
+      }
     }
+
+    root.dataset.upkeepTimeline = 'false';
+    delete root.dataset.upkeepTimelinePos;
   }
 
   // ==========================================================================
@@ -3825,11 +4053,13 @@
   // ==========================================================================
   function syncActiveTurn() {
     const root = document.documentElement;
-    const selfHalf = document.querySelector('[data-half="self"]');
-    const phaseBar = document.querySelector('aside.wr-rail-right .wr-phase-bar--vertical');
+    const selfHalf = document.querySelector('[data-half="self"], [data-board-view="own"]');
+    const rightRail = getRightRailContainer();
+    const phaseBar =
+      rightRail?.querySelector('.wr-phase-bar--vertical') || document.querySelector('.wr-phase-bar--vertical');
     const currentStep = document.querySelector('.wr-pb-rail .wr-pb--current');
-    const turnChip = document.querySelector('aside.wr-rail-right .wr-turn-chip');
-    const turnOwner = document.querySelector('aside.wr-rail-right .wr-turn-owner');
+    const turnChip = rightRail?.querySelector('.wr-turn-chip') || document.querySelector('.wr-turn-chip');
+    const turnOwner = rightRail?.querySelector('.wr-turn-owner') || document.querySelector('.wr-turn-owner');
 
     let turn =
       selfHalf?.getAttribute('data-turn') ||
@@ -3893,7 +4123,11 @@
     }
 
     const turnMap = new Map(); // rawTurn -> perPlayerTurn
-    const logTurnEls = Array.from(document.querySelectorAll('[data-gamelog-panel] .gl-turn'));
+    const logTurnEls = Array.from(
+      document.querySelectorAll(
+        '[data-gamelog-panel] .gl-turn, [data-zone="gamelog-display"] .gl-turn, [data-leaf="logArea"] .gl-turn, [data-log-area] .gl-turn'
+      )
+    );
     const parsedLogTurns = [];
 
     for (const headerEl of logTurnEls) {
@@ -3957,7 +4191,7 @@
     }
 
     // 2. Update Top-Right Turn Chip (.wr-turn-chip / .wr-turn-meta)
-    const turnChip = document.querySelector('aside.wr-rail-right .wr-turn-chip');
+    const turnChip = getRightRailContainer()?.querySelector('.wr-turn-chip') || document.querySelector('.wr-turn-chip');
     if (!turnChip) return;
 
     const metaEl = turnChip.querySelector('.wr-turn-meta') || turnChip;
@@ -4010,14 +4244,19 @@
     if (surfaces.length === 0) return;
 
     surfaces.forEach((surface) => {
+      if (surface.getAttribute('data-state') === 'idle' || surface.getAttribute('aria-hidden') === 'true') {
+        if (surface.dataset.upkeepComplexDecision) delete surface.dataset.upkeepComplexDecision;
+        return;
+      }
+
       // Detect complex / modal spell decisions (e.g. Kozilek's Command "Choose two", Choose X, Entwine, Spree)
       // so the left-rail decision box can expand & scroll instead of ever clipping mode options
       const actionButtons = surface.querySelectorAll('button');
       const interactiveControls = surface.querySelectorAll('input, [role="checkbox"], [role="radio"], [role="option"]');
       const titleAndMsg = (
-        (surface.querySelector('.wr-ds-title')?.textContent || '') +
+        (surface.querySelector('.wr-ds-title, .at-card-title, .bp-dmg-head')?.textContent || '') +
         ' ' +
-        (surface.querySelector('.wr-ds-message')?.textContent || '')
+        (surface.querySelector('.wr-ds-message, .at-card-question')?.textContent || '')
       ).trim();
       const isComplexModal =
         actionButtons.length >= 4 ||
@@ -4043,7 +4282,14 @@
         ) {
           return;
         }
-        if (el.classList.contains('wr-ds-title') || el.classList.contains('wr-ds-message')) return;
+        if (
+          el.classList.contains('wr-ds-title') ||
+          el.classList.contains('wr-ds-message') ||
+          el.classList.contains('at-card-title') ||
+          el.classList.contains('at-card-question')
+        ) {
+          return;
+        }
         if (el.querySelector('button, input, [role="checkbox"], [role="option"]')) return;
         const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
         if (!text || text.length > 64) return;
@@ -4065,13 +4311,15 @@
   // PLAYER TARGETING HIGHLIGHT (LOTLETH GIANT / SPELLS / TRIGGERS)
   // ==========================================================================
   function syncTargetablePlayers() {
-    const plates = document.querySelectorAll('.wr-plate[data-player-anchor]');
+    const plates = document.querySelectorAll('.wr-plate');
     plates.forEach((plate) => {
       const cls = String(plate.className || '');
       const role = (plate.getAttribute('role') || '').toLowerCase();
       const aria = (plate.getAttribute('aria-label') || '').toLowerCase();
       const hasInteractiveChildTarget = Boolean(
-        plate.querySelector('[data-targetable="true"], [data-valid-target="true"], [aria-label*="target" i]')
+        plate.querySelector(
+          '[data-targetable="true"], [data-valid-target="true"], [data-phyrexian-target], [aria-label^="target " i], [aria-label^="attack " i], [aria-label*="target" i]'
+        )
       );
       const isTargetable =
         role === 'button' ||
@@ -4079,6 +4327,10 @@
         plate.getAttribute('data-targetable') === 'true' ||
         plate.getAttribute('data-valid-target') === 'true' ||
         plate.getAttribute('data-selectable') === 'true' ||
+        plate.hasAttribute('data-phyrexian-target') ||
+        aria.startsWith('target ') ||
+        aria.startsWith('attack ') ||
+        aria.includes('pay 2 life') ||
         aria.includes('target') ||
         /\b(cursor-pointer|ring-|target|playable|selectable)\b/i.test(cls) ||
         hasInteractiveChildTarget;
@@ -4113,7 +4365,7 @@
 
   function getLifeTurnKey() {
     const turnSide = document.documentElement.dataset.upkeepTurn || '';
-    const turnChip = document.querySelector('aside.wr-rail-right .wr-turn-chip, .wr-turn-chip');
+    const turnChip = getRightRailContainer()?.querySelector('.wr-turn-chip') || document.querySelector('.wr-turn-chip');
     const rawTurnText = (turnChip?.textContent || '').replace(/\s+/g, ' ').trim();
     const m = rawTurnText.match(/\b(?:turn\s*|t)(\d+)\b/i);
     const turnNum = m ? m[1] : wsTurnHistory.size > 0 ? String(wsTurnHistory.size) : '';
@@ -4436,9 +4688,9 @@
 
   function syncCompactDensity() {
     const root = document.documentElement;
-    const leftRail = document.querySelector('aside.wr-rail-left');
-    const rightRail = document.querySelector('aside.wr-rail-right');
-    const leftW = leftRail ? leftRail.getBoundingClientRect().width : 0;
+    const leftBounds = getLeftRailBounds();
+    const rightRail = getRightRailContainer();
+    const leftW = leftBounds ? leftBounds.width : 0;
     const rightW = rightRail ? rightRail.getBoundingClientRect().width : 0;
     const compactLeft = (leftW > 0 && leftW < 228) || window.innerWidth <= 1480;
     const compactRight = (rightW > 0 && rightW < 210) || window.innerWidth <= 1480;
@@ -4512,6 +4764,13 @@
       document.querySelector('.wr-main-col > [data-hand-resize-handle]'),
       document.querySelector('.wr-main-col > .zone-hand'),
       document.querySelector('aside.wr-rail-right'),
+      document.querySelector('.wr-leaf[data-leaf="board"]'),
+      document.querySelector('.wr-leaf[data-leaf="hand"]'),
+      document.querySelector('.wr-leaf[data-leaf="phase"]'),
+      document.querySelector('.wr-leaf[data-leaf="decision"]'),
+      document.querySelector('.wr-leaf[data-leaf="logArea"]'),
+      document.querySelector('[data-board-view="own"]'),
+      document.querySelector('[data-board-view="other"]'),
     ];
     targets.forEach((el) => {
       if (el) resizeObserver.observe(el);
@@ -4556,12 +4815,18 @@
         mountGraveyardsDock();
         renderGraveyardsDock();
       } else if (key === (config.shortcuts?.toggleLogs || 'l').toLowerCase()) {
-        const panel = querySafe(config.selectors.logsPanel);
+        const floatingPanel = document.querySelector('[data-gamelog-panel], [data-zone="gamelog-display"]');
+        const panel = floatingPanel || querySafe(config.selectors.logsPanel);
         if (panel) {
           const closeBtn = panel.querySelector('button[aria-label*="close" i]');
-          userClosedLog = true;
-          recordWindowState('gamelog', 'closed');
-          closeBtn?.click();
+          if (closeBtn) {
+            userClosedLog = true;
+            recordWindowState('gamelog', 'closed');
+            closeBtn.click();
+          } else {
+            const opener = findNativeLogOpenButton();
+            opener?.click();
+          }
         } else {
           userClosedLog = false;
           recordWindowState('gamelog', userUndockedLog ? 'floating' : 'docked');

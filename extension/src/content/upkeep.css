@@ -107,6 +107,8 @@ html[data-upkeep-active="true"][data-upkeep-colorblind="high-contrast"] {
  * ============================================================================ */
 
 html[data-upkeep-active="true"] [data-testid="game-root"],
+html[data-upkeep-active="true"] .wr-game-root,
+html[data-upkeep-active="true"] .wr-layout-root,
 html[data-upkeep-active="true"] .wr-game-grid {
   background-color: var(--upkeep-bg-void) !important;
   font-family: var(--upkeep-font-sans) !important;
@@ -132,6 +134,8 @@ html[data-upkeep-active="true"] .wr-game-grid {
 
 /* Turn-aware 4-color battlefield backgrounds (Your Turn vs Opponent's Turn) */
 html[data-upkeep-active="true"][data-upkeep-turn="mine"] [data-testid="game-root"],
+html[data-upkeep-active="true"][data-upkeep-turn="mine"] .wr-game-root,
+html[data-upkeep-active="true"][data-upkeep-turn="mine"] .wr-layout-root,
 html[data-upkeep-active="true"][data-upkeep-turn="mine"] .wr-game-grid {
   --gradient-half-opponent: linear-gradient(
     180deg,
@@ -146,6 +150,8 @@ html[data-upkeep-active="true"][data-upkeep-turn="mine"] .wr-game-grid {
 }
 
 html[data-upkeep-active="true"][data-upkeep-turn="opp"] [data-testid="game-root"],
+html[data-upkeep-active="true"][data-upkeep-turn="opp"] .wr-game-root,
+html[data-upkeep-active="true"][data-upkeep-turn="opp"] .wr-layout-root,
 html[data-upkeep-active="true"][data-upkeep-turn="opp"] .wr-game-grid {
   --gradient-half-opponent: linear-gradient(
     180deg,
@@ -160,10 +166,9 @@ html[data-upkeep-active="true"][data-upkeep-turn="opp"] .wr-game-grid {
 }
 
 /* Direct battlefield half overrides (Endstep sets --gradient-half-*, background-color,
- * and box-shadow directly on [data-half="self"|"opp"][data-turn="mine"|"opp"],
- * which overrides variables inherited from [data-testid="game-root"]). */
-html[data-upkeep-active="true"] [data-half="opp"][data-turn="mine"],
-html[data-upkeep-active="true"][data-upkeep-turn="mine"] [data-half="opp"]:not([data-turn="opp"]) {
+ * and box-shadow directly on [data-board-view="own"|"other"] and legacy [data-half="self"|"opp"]). */
+html[data-upkeep-active="true"] :is([data-half="opp"], [data-board-view="other"])[data-turn="mine"],
+html[data-upkeep-active="true"][data-upkeep-turn="mine"] :is([data-half="opp"], [data-board-view="other"]):not([data-turn="opp"]) {
   background-color: var(--upkeep-bf-opp-my-turn) !important;
   --gradient-half-opponent: linear-gradient(
     180deg,
@@ -174,8 +179,8 @@ html[data-upkeep-active="true"][data-upkeep-turn="mine"] [data-half="opp"]:not([
   box-shadow: none !important;
 }
 
-html[data-upkeep-active="true"] [data-half="self"][data-turn="mine"],
-html[data-upkeep-active="true"][data-upkeep-turn="mine"] [data-half="self"]:not([data-turn="opp"]) {
+html[data-upkeep-active="true"] :is([data-half="self"], [data-board-view="own"])[data-turn="mine"],
+html[data-upkeep-active="true"][data-upkeep-turn="mine"] :is([data-half="self"], [data-board-view="own"]):not([data-turn="opp"]) {
   background-color: var(--upkeep-bf-self-my-turn) !important;
   --gradient-half-self: linear-gradient(
     180deg,
@@ -186,8 +191,8 @@ html[data-upkeep-active="true"][data-upkeep-turn="mine"] [data-half="self"]:not(
   box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--upkeep-bf-self-my-turn) 65%, #ffffff) !important;
 }
 
-html[data-upkeep-active="true"] [data-half="opp"][data-turn="opp"],
-html[data-upkeep-active="true"][data-upkeep-turn="opp"] [data-half="opp"]:not([data-turn="mine"]) {
+html[data-upkeep-active="true"] :is([data-half="opp"], [data-board-view="other"])[data-turn="opp"],
+html[data-upkeep-active="true"][data-upkeep-turn="opp"] :is([data-half="opp"], [data-board-view="other"]):not([data-turn="mine"]) {
   background-color: var(--upkeep-bf-opp-opp-turn) !important;
   --gradient-half-opponent: linear-gradient(
     180deg,
@@ -198,8 +203,8 @@ html[data-upkeep-active="true"][data-upkeep-turn="opp"] [data-half="opp"]:not([d
   box-shadow: inset 0 2px 0 color-mix(in srgb, var(--upkeep-bf-opp-opp-turn) 65%, #ffffff) !important;
 }
 
-html[data-upkeep-active="true"] [data-half="self"][data-turn="opp"],
-html[data-upkeep-active="true"][data-upkeep-turn="opp"] [data-half="self"]:not([data-turn="mine"]) {
+html[data-upkeep-active="true"] :is([data-half="self"], [data-board-view="own"])[data-turn="opp"],
+html[data-upkeep-active="true"][data-upkeep-turn="opp"] :is([data-half="self"], [data-board-view="own"]):not([data-turn="mine"]) {
   background-color: var(--upkeep-bf-self-opp-turn) !important;
   --gradient-half-self: linear-gradient(
     180deg,
@@ -211,8 +216,8 @@ html[data-upkeep-active="true"][data-upkeep-turn="opp"] [data-half="self"]:not([
 }
 
 /* Optional Endstep-style gradient fade (outer edge tint + ambient bloom fading smoothly to dark toward midline) */
-html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"] [data-half="opp"][data-turn="mine"],
-html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"][data-upkeep-turn="mine"] [data-half="opp"]:not([data-turn="opp"]) {
+html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"] :is([data-half="opp"], [data-board-view="other"])[data-turn="mine"],
+html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"][data-upkeep-turn="mine"] :is([data-half="opp"], [data-board-view="other"]):not([data-turn="opp"]) {
   background-color: #05070b !important;
   --gradient-half-opponent: linear-gradient(
     180deg,
@@ -224,8 +229,8 @@ html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"][data-upkeep-tur
   box-shadow: none !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"] [data-half="self"][data-turn="mine"],
-html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"][data-upkeep-turn="mine"] [data-half="self"]:not([data-turn="opp"]) {
+html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"] :is([data-half="self"], [data-board-view="own"])[data-turn="mine"],
+html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"][data-upkeep-turn="mine"] :is([data-half="self"], [data-board-view="own"]):not([data-turn="opp"]) {
   background-color: #05070b !important;
   --gradient-half-self: linear-gradient(
     0deg,
@@ -240,8 +245,8 @@ html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"][data-upkeep-tur
     inset 0 -150px 95px -85px color-mix(in srgb, var(--upkeep-bf-self-my-turn) 62%, transparent) !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"] [data-half="opp"][data-turn="opp"],
-html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"][data-upkeep-turn="opp"] [data-half="opp"]:not([data-turn="mine"]) {
+html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"] :is([data-half="opp"], [data-board-view="other"])[data-turn="opp"],
+html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"][data-upkeep-turn="opp"] :is([data-half="opp"], [data-board-view="other"]):not([data-turn="mine"]) {
   background-color: #05070b !important;
   --gradient-half-opponent: linear-gradient(
     180deg,
@@ -256,8 +261,8 @@ html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"][data-upkeep-tur
     inset 0 150px 95px -85px color-mix(in srgb, var(--upkeep-bf-opp-opp-turn) 62%, transparent) !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"] [data-half="self"][data-turn="opp"],
-html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"][data-upkeep-turn="opp"] [data-half="self"]:not([data-turn="mine"]) {
+html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"] :is([data-half="self"], [data-board-view="own"])[data-turn="opp"],
+html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"][data-upkeep-turn="opp"] :is([data-half="self"], [data-board-view="own"]):not([data-turn="mine"]) {
   background-color: #05070b !important;
   --gradient-half-self: linear-gradient(
     0deg,
@@ -270,8 +275,7 @@ html[data-upkeep-active="true"][data-upkeep-bf-style="gradient"][data-upkeep-tur
 }
 
 /* Optional subtle playmat/linen micro-texture (MTGO/Cockatrice tactile feel, works with Solid & Gradient) */
-html[data-upkeep-active="true"][data-upkeep-bf-texture="true"] [data-half="opp"],
-html[data-upkeep-active="true"][data-upkeep-bf-texture="true"] [data-half="self"] {
+html[data-upkeep-active="true"][data-upkeep-bf-texture="true"] :is([data-half="opp"], [data-half="self"], [data-board-view="other"], [data-board-view="own"]) {
   --upkeep-bf-texture-layer:
     radial-gradient(ellipse at 50% 50%, transparent 48%, rgba(0, 0, 0, 0.22) 100%),
     radial-gradient(rgba(255, 255, 255, 0.026) 1px, transparent 1px),
@@ -293,22 +297,48 @@ html[data-upkeep-active="true"][data-upkeep-bf-texture="true"] [data-half="self"
   background-repeat: no-repeat, repeat, repeat, repeat, no-repeat !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-bf-texture="true"] [data-half="opp"] {
+html[data-upkeep-active="true"][data-upkeep-bf-texture="true"] :is([data-half="opp"], [data-board-view="other"]) {
   background-image: var(--upkeep-bf-texture-layer), var(--gradient-half-opponent) !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-bf-texture="true"] [data-half="self"] {
+html[data-upkeep-active="true"][data-upkeep-bf-texture="true"] :is([data-half="self"], [data-board-view="own"]) {
   background-image: var(--upkeep-bf-texture-layer), var(--gradient-half-self) !important;
 }
 
-html[data-upkeep-active="true"] aside.wr-rail-left,
-html[data-upkeep-active="true"] aside.wr-rail-left *,
-html[data-upkeep-active="true"] aside.wr-rail-right,
-html[data-upkeep-active="true"] aside.wr-rail-right *,
-html[data-upkeep-active="true"] [data-gamelog-panel],
-html[data-upkeep-active="true"] [data-gamelog-panel] *,
-html[data-upkeep-active="true"] [data-upkeep-panel="stack"],
-html[data-upkeep-active="true"] [data-upkeep-panel="stack"] *,
+html[data-upkeep-active="true"] :is(
+  aside.wr-rail-left,
+  aside.wr-rail-right,
+  .wr-leaf[data-leaf="plate:opponent"],
+  .wr-leaf[data-leaf="plate:viewer"],
+  .wr-leaf[data-leaf="decision"],
+  .wr-leaf[data-leaf="autopass"],
+  .wr-leaf[data-leaf="logArea"],
+  .wr-leaf[data-leaf="phase"],
+  .wr-leaf[data-leaf="controls"],
+  .wr-leaf[data-leaf="chatButton"],
+  .wr-leaf--panel,
+  .wr-zone-panel,
+  [data-gamelog-panel],
+  [data-log-area],
+  [data-upkeep-panel="stack"]
+),
+html[data-upkeep-active="true"] :is(
+  aside.wr-rail-left,
+  aside.wr-rail-right,
+  .wr-leaf[data-leaf="plate:opponent"],
+  .wr-leaf[data-leaf="plate:viewer"],
+  .wr-leaf[data-leaf="decision"],
+  .wr-leaf[data-leaf="autopass"],
+  .wr-leaf[data-leaf="logArea"],
+  .wr-leaf[data-leaf="phase"],
+  .wr-leaf[data-leaf="controls"],
+  .wr-leaf[data-leaf="chatButton"],
+  .wr-leaf--panel,
+  .wr-zone-panel,
+  [data-gamelog-panel],
+  [data-log-area],
+  [data-upkeep-panel="stack"]
+) *,
 html[data-upkeep-active="true"] [role="dialog"]:not([data-zone="decision-surface"]),
 html[data-upkeep-active="true"] [role="dialog"]:not([data-zone="decision-surface"]) *:not(img):not(i),
 html[data-upkeep-active="true"] [data-radix-popper-content-wrapper] * {
@@ -316,14 +346,15 @@ html[data-upkeep-active="true"] [data-radix-popper-content-wrapper] * {
 }
 
 /* Remove serif italics from Endstep UI labels for crisp modern legibility */
-html[data-upkeep-active="true"] aside.wr-rail-left .font-serif,
-html[data-upkeep-active="true"] aside.wr-rail-left .italic,
-html[data-upkeep-active="true"] aside.wr-rail-right .font-serif,
-html[data-upkeep-active="true"] aside.wr-rail-right .italic,
-html[data-upkeep-active="true"] [data-gamelog-panel] .font-serif,
-html[data-upkeep-active="true"] [data-gamelog-panel] .italic,
-html[data-upkeep-active="true"] [data-upkeep-panel="stack"] .font-serif,
-html[data-upkeep-active="true"] [data-upkeep-panel="stack"] .italic,
+html[data-upkeep-active="true"] :is(
+  aside.wr-rail-left,
+  aside.wr-rail-right,
+  .wr-leaf:not(.wr-leaf--board):not(.wr-leaf--hand),
+  .wr-zone-panel,
+  [data-gamelog-panel],
+  [data-log-area],
+  [data-upkeep-panel="stack"]
+) :is(.font-serif, .italic),
 html[data-upkeep-active="true"] .wr-pb-now-name,
 html[data-upkeep-active="true"] .gl-title,
 html[data-upkeep-active="true"] .gl-turn-num {
@@ -332,7 +363,15 @@ html[data-upkeep-active="true"] .gl-turn-num {
 }
 
 html[data-upkeep-active="true"] aside.wr-rail-left,
-html[data-upkeep-active="true"] aside.wr-rail-right {
+html[data-upkeep-active="true"] aside.wr-rail-right,
+html[data-upkeep-active="true"] .wr-leaf[data-leaf="plate:opponent"],
+html[data-upkeep-active="true"] .wr-leaf[data-leaf="plate:viewer"],
+html[data-upkeep-active="true"] .wr-leaf[data-leaf="decision"],
+html[data-upkeep-active="true"] .wr-leaf[data-leaf="autopass"],
+html[data-upkeep-active="true"] .wr-leaf[data-leaf="logArea"],
+html[data-upkeep-active="true"] .wr-leaf[data-leaf="phase"],
+html[data-upkeep-active="true"] .wr-leaf[data-leaf="controls"],
+html[data-upkeep-active="true"] .wr-leaf[data-leaf="chatButton"] {
   background: var(--upkeep-bg-rail) !important;
   border-color: var(--upkeep-border) !important;
 }
@@ -342,25 +381,36 @@ html[data-upkeep-active="true"] aside.wr-rail-left {
   min-height: 0 !important;
 }
 
-html[data-upkeep-active="true"] aside.wr-rail-right {
+html[data-upkeep-active="true"] aside.wr-rail-right,
+html[data-upkeep-active="true"] .wr-leaf[data-leaf="phase"] {
   border-left: 1px solid var(--upkeep-border) !important;
   overflow: hidden !important;
   padding-bottom: 6px !important;
 }
 
-/* Crisp architectural square geometry on all UI controls (never touches .wr-main-col Magic cards) */
-html[data-upkeep-active="true"] aside.wr-rail-left button,
-html[data-upkeep-active="true"] aside.wr-rail-right button,
-html[data-upkeep-active="true"] .wr-pb-rail button,
-html[data-upkeep-active="true"] [data-gamelog-panel] button,
-html[data-upkeep-active="true"] [data-upkeep-panel="stack"] button,
-html[data-upkeep-active="true"] [role="dialog"]:not([data-zone="decision-surface"]) button,
-html[data-upkeep-active="true"] [role="menu"] button,
-html[data-upkeep-active="true"] [role="menu"] [role="menuitem"],
-html[data-upkeep-active="true"] [data-gamelog-panel] input,
-html[data-upkeep-active="true"] [data-gamelog-panel] [data-testid="kcap"],
-html[data-upkeep-active="true"] aside.wr-rail-left [data-testid="kcap"],
-html[data-upkeep-active="true"] aside.wr-rail-right [data-testid="kcap"] {
+/* New Leaf-Tree phase rail hosts compact Turn/Priority card + docked Dual Graveyards */
+html[data-upkeep-active="true"] .wr-leaf[data-leaf="phase"] {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  padding-top: 4px !important;
+  box-sizing: border-box !important;
+}
+
+/* Crisp architectural square geometry on all UI controls (never touches battlefield/hand Magic cards) */
+html[data-upkeep-active="true"] :is(
+  aside.wr-rail-left,
+  aside.wr-rail-right,
+  .wr-leaf:not(.wr-leaf--board):not(.wr-leaf--hand),
+  .wr-pb-rail,
+  .wr-zone-panel,
+  [data-gamelog-panel],
+  [data-log-area],
+  [data-upkeep-panel="stack"],
+  [role="dialog"]:not([data-zone="decision-surface"]),
+  [role="menu"]
+) :is(button, [role="menuitem"], [data-testid="kcap"]),
+html[data-upkeep-active="true"] :is([data-gamelog-panel], [data-log-area], .wr-zone-panel) input {
   border-radius: 0 !important;
 }
 
@@ -381,10 +431,13 @@ html[data-upkeep-active="true"] .wr-plate[data-deciding="true"] {
   box-shadow: inset 0 1px 0 rgba(201, 164, 92, 0.2);
 }
 
-/* Unmistakable player target highlight (Lotleth Giant, burn, discard, triggers) */
+/* Unmistakable player target highlight (Lotleth Giant, burn, discard, triggers, Phyrexian) */
 html[data-upkeep-active="true"] .wr-plate[data-upkeep-targetable="true"],
 html[data-upkeep-active="true"] .wr-plate[role="button"],
 html[data-upkeep-active="true"] .wr-plate[tabindex="0"],
+html[data-upkeep-active="true"] .wr-plate[data-phyrexian-target],
+html[data-upkeep-active="true"] .wr-plate[aria-label^="Target " i],
+html[data-upkeep-active="true"] .wr-plate[aria-label^="Attack " i],
 html[data-upkeep-active="true"] .wr-plate.cursor-pointer,
 html[data-upkeep-active="true"] .wr-plate[class*="ring-"],
 html[data-upkeep-active="true"] .wr-plate[class*="target"],
@@ -402,6 +455,7 @@ html[data-upkeep-active="true"] .wr-plate[data-selectable="true"] {
 
 html[data-upkeep-active="true"] .wr-plate[data-upkeep-targetable="true"]:hover,
 html[data-upkeep-active="true"] .wr-plate[role="button"]:hover,
+html[data-upkeep-active="true"] .wr-plate[data-phyrexian-target]:hover,
 html[data-upkeep-active="true"] .wr-plate.cursor-pointer:hover,
 html[data-upkeep-active="true"] .wr-plate[class*="ring-"]:hover,
 html[data-upkeep-active="true"] .wr-plate[data-targetable="true"]:hover {
@@ -412,6 +466,7 @@ html[data-upkeep-active="true"] .wr-plate[data-targetable="true"]:hover {
 
 html[data-upkeep-active="true"] .wr-plate[data-upkeep-targetable="true"] [data-plate-section="header"]::after,
 html[data-upkeep-active="true"] .wr-plate[role="button"] [data-plate-section="header"]::after,
+html[data-upkeep-active="true"] .wr-plate[data-phyrexian-target] [data-plate-section="header"]::after,
 html[data-upkeep-active="true"] .wr-plate.cursor-pointer [data-plate-section="header"]::after,
 html[data-upkeep-active="true"] .wr-plate[class*="ring-"] [data-plate-section="header"]::after,
 html[data-upkeep-active="true"] .wr-plate[data-targetable="true"] [data-plate-section="header"]::after {
@@ -485,15 +540,20 @@ html[data-upkeep-active="true"][data-upkeep-hud="true"] [data-testid="me-life"][
   background: color-mix(in srgb, var(--upkeep-emerald) 18%, transparent);
 }
 
-/* Row 1: DECK & HAND | Row 2: GRAVEYARD & EXILE */
-html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate [data-plate-section="body"] > div:first-child,
-html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate [data-plate-section="body"] > div:nth-child(2) {
+/* Row 1: DECK & HAND | Row 2: GRAVEYARD & EXILE (legacy rows + new .wr-tally grid) */
+html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate [data-plate-section="body"] > div:first-child:not(.wr-tally),
+html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate [data-plate-section="body"] > div:nth-child(2):not(.wr-tally) {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
   gap: 6px !important;
   margin-top: 4px !important;
 }
 
+html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate .wr-tally {
+  gap: 4px !important;
+}
+
+html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate .wr-tally-cell,
 html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate [title="Library (deck) size"],
 html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate [data-zone-anchor="opp-hand"],
 html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate button[data-zone-anchor="my-library"],
@@ -517,11 +577,17 @@ html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate button[data-zo
   opacity: 1 !important;
 }
 
+html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate .wr-tally-cell:disabled,
 html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate button[data-zone-anchor="opp-graveyard"]:disabled,
 html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate button[data-zone-anchor="opp-exile"]:disabled,
 html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate button[data-zone-anchor="my-graveyard"]:disabled,
 html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate button[data-zone-anchor="my-exile"]:disabled {
   opacity: 0.72 !important;
+}
+
+html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate .wr-tally-cell:hover:not(:disabled) {
+  background: var(--upkeep-bg-hover) !important;
+  border-color: var(--upkeep-border-strong) !important;
 }
 
 html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate button[data-zone-anchor="opp-graveyard"] > span,
@@ -569,6 +635,7 @@ html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate button[data-zo
   color: var(--upkeep-text-muted);
 }
 
+html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate .wr-tally-n,
 html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate [title="Library (deck) size"] [data-zone-count],
 html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate [data-zone-anchor="opp-hand"] [data-zone-count],
 html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate button[data-zone-anchor="my-library"] [data-zone-count],
@@ -585,23 +652,27 @@ html[data-upkeep-active="true"][data-upkeep-hud="true"] .wr-plate button[data-zo
   opacity: 1 !important;
 }
 
-html[data-upkeep-active="true"] .wr-plate button[data-zone-anchor="opp-graveyard"][data-upkeep-has-cards="true"] {
+html[data-upkeep-active="true"] .wr-plate button[data-zone-anchor="opp-graveyard"][data-upkeep-has-cards="true"],
+html[data-upkeep-active="true"] .wr-plate:not([data-me="true"]):not([data-player-anchor="me"]) button.wr-tally-cell[aria-label*="graveyard" i][data-upkeep-has-cards="true"] {
   border-color: var(--upkeep-gold-soft) !important;
   background: rgba(201, 164, 92, 0.12) !important;
 }
 
 html[data-upkeep-active="true"] .wr-plate button[data-zone-anchor="opp-graveyard"][data-upkeep-has-cards="true"] [data-zone-count],
-html[data-upkeep-active="true"] .wr-plate button[data-zone-anchor="opp-graveyard"][data-upkeep-has-cards="true"]::after {
+html[data-upkeep-active="true"] .wr-plate button[data-zone-anchor="opp-graveyard"][data-upkeep-has-cards="true"]::after,
+html[data-upkeep-active="true"] .wr-plate:not([data-me="true"]):not([data-player-anchor="me"]) button.wr-tally-cell[aria-label*="graveyard" i][data-upkeep-has-cards="true"] :is([data-zone-count], .wr-tally-n) {
   color: var(--upkeep-gold) !important;
 }
 
-html[data-upkeep-active="true"] .wr-plate button[data-zone-anchor="my-graveyard"][data-upkeep-has-cards="true"] {
+html[data-upkeep-active="true"] .wr-plate button[data-zone-anchor="my-graveyard"][data-upkeep-has-cards="true"],
+html[data-upkeep-active="true"] .wr-plate[data-me="true"] button.wr-tally-cell[aria-label*="graveyard" i][data-upkeep-has-cards="true"] {
   border-color: color-mix(in srgb, var(--upkeep-self-accent-soft) 36%, transparent) !important;
   background: color-mix(in srgb, var(--upkeep-self-accent-soft) 12%, transparent) !important;
 }
 
 html[data-upkeep-active="true"] .wr-plate button[data-zone-anchor="my-graveyard"][data-upkeep-has-cards="true"] [data-zone-count],
-html[data-upkeep-active="true"] .wr-plate button[data-zone-anchor="my-graveyard"][data-upkeep-has-cards="true"]::after {
+html[data-upkeep-active="true"] .wr-plate button[data-zone-anchor="my-graveyard"][data-upkeep-has-cards="true"]::after,
+html[data-upkeep-active="true"] .wr-plate[data-me="true"] button.wr-tally-cell[aria-label*="graveyard" i][data-upkeep-has-cards="true"] :is([data-zone-count], .wr-tally-n) {
   color: var(--upkeep-self-accent) !important;
 }
 
@@ -678,10 +749,34 @@ html[data-upkeep-active="true"] aside.wr-rail-left [data-zone="decision-surface"
   z-index: 22 !important;
 }
 
-/* Waiting state card (Endstep renders [data-zone="decision-surface"][role="status"] with opacity-70).
+/* New Leaf-Tree decision leaf cooperates with Endstep's ResizeObserver (natural height, bounded by leaf) */
+html[data-upkeep-active="true"] .wr-leaf[data-leaf="decision"] [aria-label="Pending actions"] {
+  padding: 4px 6px !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  box-sizing: border-box !important;
+}
+
+html[data-upkeep-active="true"] .wr-leaf[data-leaf="decision"] [data-zone="decision-surface"],
+html[data-upkeep-active="true"] .wr-leaf[data-leaf="decision"] [data-upkeep-waiting="true"] {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  border-radius: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Idle decision surface placeholder stays invisible and borderless */
+html[data-upkeep-active="true"] [data-zone="decision-surface"][data-state="idle"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Waiting state card (Endstep renders [data-zone="decision-surface"][role="status"] or [data-state="waiting"]).
  * Mirrors Decision anatomy: crisp 28px header bar + dead-center loading spinner & message. */
-html[data-upkeep-active="true"] aside.wr-rail-left [data-zone="decision-surface"][role="status"],
-html[data-upkeep-active="true"] aside.wr-rail-left [data-upkeep-waiting="true"] {
+html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:is([role="status"], [data-state="waiting"]),
+html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-upkeep-waiting="true"] {
   opacity: 1 !important;
   background: var(--upkeep-bg-surface) !important;
   background-image: radial-gradient(circle at 50% 56%, rgba(201, 164, 92, 0.085) 0%, transparent 66%) !important;
@@ -693,8 +788,8 @@ html[data-upkeep-active="true"] aside.wr-rail-left [data-upkeep-waiting="true"] 
 }
 
 /* Waiting 28px header bar (matches .wr-ds-banner pixel-for-pixel) */
-html[data-upkeep-active="true"] aside.wr-rail-left [data-zone="decision-surface"][role="status"] > :first-child,
-html[data-upkeep-active="true"] aside.wr-rail-left [data-upkeep-waiting="true"] [data-upkeep-waiting-head="true"] {
+html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:is([role="status"], [data-state="waiting"]) > :first-child,
+html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-upkeep-waiting="true"] [data-upkeep-waiting-head="true"] {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -719,8 +814,8 @@ html[data-upkeep-active="true"] aside.wr-rail-left [data-upkeep-waiting="true"] 
 }
 
 /* Subtle pulsing live gold status pip on the right of the WAITING header */
-html[data-upkeep-active="true"] aside.wr-rail-left [data-zone="decision-surface"][role="status"] > :first-child::after,
-html[data-upkeep-active="true"] aside.wr-rail-left [data-upkeep-waiting="true"] [data-upkeep-waiting-head="true"]::after {
+html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:is([role="status"], [data-state="waiting"]) > :first-child::after,
+html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-upkeep-waiting="true"] [data-upkeep-waiting-head="true"]::after {
   content: '';
   display: block;
   width: 5px;
@@ -732,8 +827,8 @@ html[data-upkeep-active="true"] aside.wr-rail-left [data-upkeep-waiting="true"] 
 }
 
 /* Waiting dead-center body with sleek animated gold loading ring + crisp centered message */
-html[data-upkeep-active="true"] aside.wr-rail-left [data-zone="decision-surface"][role="status"] > :nth-child(2),
-html[data-upkeep-active="true"] aside.wr-rail-left [data-upkeep-waiting="true"] [data-upkeep-waiting-msg="true"] {
+html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:is([role="status"], [data-state="waiting"]) > :nth-child(2),
+html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-upkeep-waiting="true"] [data-upkeep-waiting-msg="true"] {
   flex: 1 1 0 !important;
   min-height: 0 !important;
   width: 100% !important;
@@ -755,8 +850,8 @@ html[data-upkeep-active="true"] aside.wr-rail-left [data-upkeep-waiting="true"] 
   line-height: 1.35 !important;
 }
 
-html[data-upkeep-active="true"] aside.wr-rail-left [data-zone="decision-surface"][role="status"] > :nth-child(2)::before,
-html[data-upkeep-active="true"] aside.wr-rail-left [data-upkeep-waiting="true"] [data-upkeep-waiting-msg="true"]::before {
+html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:is([role="status"], [data-state="waiting"]) > :nth-child(2)::before,
+html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-upkeep-waiting="true"] [data-upkeep-waiting-msg="true"]::before {
   content: '';
   display: block;
   width: 28px;
@@ -770,8 +865,8 @@ html[data-upkeep-active="true"] aside.wr-rail-left [data-upkeep-waiting="true"] 
   animation: upkeep-wait-spin 1.1s linear infinite;
 }
 
-html[data-upkeep-active="true"] aside.wr-rail-left [data-zone="decision-surface"][role="status"] > :nth-child(2)::after,
-html[data-upkeep-active="true"] aside.wr-rail-left [data-upkeep-waiting="true"] [data-upkeep-waiting-msg="true"]::after {
+html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:is([role="status"], [data-state="waiting"]) > :nth-child(2)::after,
+html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-upkeep-waiting="true"] [data-upkeep-waiting-msg="true"]::after {
   content: 'Opponent has priority';
   display: block;
   font-size: 11px;
@@ -781,8 +876,8 @@ html[data-upkeep-active="true"] aside.wr-rail-left [data-upkeep-waiting="true"] 
   line-height: 1.2;
 }
 
-html[data-upkeep-active="true"] aside.wr-rail-left [data-upkeep-waiting-self="true"] > :nth-child(2)::after,
-html[data-upkeep-active="true"] aside.wr-rail-left [data-upkeep-waiting-self="true"] [data-upkeep-waiting-msg="true"]::after {
+html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-upkeep-waiting-self="true"] > :nth-child(2)::after,
+html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-upkeep-waiting-self="true"] [data-upkeep-waiting-msg="true"]::after {
   content: 'Action required';
   color: var(--upkeep-gold);
 }
@@ -804,15 +899,16 @@ html[data-upkeep-active="true"] aside.wr-rail-left [data-upkeep-waiting-self="tr
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-upkeep-active="true"] aside.wr-rail-left [data-zone="decision-surface"][role="status"] > :nth-child(2)::before,
-  html[data-upkeep-active="true"] aside.wr-rail-left [data-upkeep-waiting="true"] [data-upkeep-waiting-msg="true"]::before,
-  html[data-upkeep-active="true"] aside.wr-rail-left [data-zone="decision-surface"][role="status"] > :first-child::after,
-  html[data-upkeep-active="true"] aside.wr-rail-left [data-upkeep-waiting="true"] [data-upkeep-waiting-head="true"]::after {
+  html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:is([role="status"], [data-state="waiting"]) > :nth-child(2)::before,
+  html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-upkeep-waiting="true"] [data-upkeep-waiting-msg="true"]::before,
+  html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:is([role="status"], [data-state="waiting"]) > :first-child::after,
+  html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-upkeep-waiting="true"] [data-upkeep-waiting-head="true"]::after {
     animation: none;
   }
 }
 
-html[data-upkeep-active="true"] [data-zone="decision-surface"]:not([role="status"]):not([data-upkeep-waiting="true"]) {
+html[data-upkeep-active="true"] [data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([data-upkeep-waiting="true"]),
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"]:not([data-state="waiting"]):not([data-state="idle"]) {
   background: var(--upkeep-bg-surface) !important;
   background-image: none !important;
   border: 1px solid var(--upkeep-gold-soft) !important;
@@ -863,7 +959,9 @@ html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-banner-lab
   line-height: 1 !important;
 }
 
-html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-body {
+html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-body,
+html[data-upkeep-active="true"] [data-zone="decision-surface"] .pk-frame-body,
+html[data-upkeep-active="true"] [data-zone="decision-surface"] .pk-body {
   background: var(--upkeep-bg-surface) !important;
   background-image: none !important;
   padding: 9px 10px !important;
@@ -883,20 +981,28 @@ html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-body {
   scrollbar-color: rgba(201, 164, 92, 0.35) transparent !important;
 }
 
-html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-body::-webkit-scrollbar {
+html[data-upkeep-active="true"] [data-zone="decision-surface"] .pk-frame-foot {
+  background: var(--upkeep-bg-elevated) !important;
+  border-top: 1px solid var(--upkeep-border) !important;
+  padding: 7px 10px !important;
+}
+
+html[data-upkeep-active="true"] [data-zone="decision-surface"] :is(.wr-ds-body, .pk-frame-body, .pk-body)::-webkit-scrollbar {
   width: 5px;
 }
 
-html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-body::-webkit-scrollbar-thumb {
+html[data-upkeep-active="true"] [data-zone="decision-surface"] :is(.wr-ds-body, .pk-frame-body, .pk-body)::-webkit-scrollbar-thumb {
   background: rgba(201, 164, 92, 0.32);
   border-radius: 0;
 }
 
-html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-body::-webkit-scrollbar-track {
+html[data-upkeep-active="true"] [data-zone="decision-surface"] :is(.wr-ds-body, .pk-frame-body, .pk-body)::-webkit-scrollbar-track {
   background: transparent;
 }
 
-html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-title {
+html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-title,
+html[data-upkeep-active="true"] [data-zone="decision-surface"] .at-card-title,
+html[data-upkeep-active="true"] [data-zone="decision-surface"] .bp-dmg-head {
   color: #ffffff !important;
   font-family: var(--upkeep-font-sans) !important;
   font-style: normal !important;
@@ -907,7 +1013,8 @@ html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-title {
   flex-shrink: 0 !important;
 }
 
-html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-message {
+html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-message,
+html[data-upkeep-active="true"] [data-zone="decision-surface"] .at-card-question {
   color: var(--upkeep-text-message) !important;
   font-family: var(--upkeep-font-sans) !important;
   font-style: normal !important;
@@ -920,7 +1027,7 @@ html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-message {
 }
 
 /* Reset Endstep's parchment text tokens inside active decision surface so labels stay legible on dark obsidian */
-html[data-upkeep-active="true"]:not([data-upkeep-theme="endstep"]) [data-zone="decision-surface"]:not([role="status"]) {
+html[data-upkeep-active="true"]:not([data-upkeep-theme="endstep"]) [data-zone="decision-surface"]:not([role="status"]):not([data-state="idle"]) {
   --color-text-primary: #f4f6fa;
   --color-text-secondary: #d4dce9;
   --color-text-tertiary: #aebad0;
@@ -1010,7 +1117,7 @@ html[data-upkeep-active="true"] [data-zone="decision-surface"] button[data-testi
 html[data-upkeep-active="true"] [data-zone="decision-surface"] button[data-testid="undo-prompt"],
 html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-actions button[data-testid^="undo-"],
 html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-actions button[title^="Undo" i],
-html[data-upkeep-active="true"] aside.wr-rail-left button[data-testid^="undo-"] {
+html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"], .wr-leaf[data-leaf="controls"]) button[data-testid^="undo-"] {
   background: color-mix(in srgb, var(--upkeep-undo-button, #e5484d) 20%, var(--upkeep-bg-rail)) !important;
   border: 1px solid color-mix(in srgb, var(--upkeep-undo-button, #e5484d) 78%, transparent) !important;
   color: color-mix(in srgb, var(--upkeep-undo-button, #e5484d) 16%, #ffffff) !important;
@@ -1021,7 +1128,7 @@ html[data-upkeep-active="true"] [data-zone="decision-surface"] button[data-testi
 html[data-upkeep-active="true"] [data-zone="decision-surface"] button[data-testid="undo-prompt"]:hover,
 html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-actions button[data-testid^="undo-"]:hover,
 html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-actions button[title^="Undo" i]:hover,
-html[data-upkeep-active="true"] aside.wr-rail-left button[data-testid^="undo-"]:hover {
+html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"], .wr-leaf[data-leaf="controls"]) button[data-testid^="undo-"]:hover {
   background: color-mix(in srgb, var(--upkeep-undo-button, #e5484d) 34%, var(--upkeep-bg-rail)) !important;
   border-color: var(--upkeep-undo-button, #e5484d) !important;
   color: #ffffff !important;
@@ -1029,7 +1136,7 @@ html[data-upkeep-active="true"] aside.wr-rail-left button[data-testid^="undo-"]:
 
 html[data-upkeep-active="true"] [data-zone="decision-surface"] button[data-testid^="undo-"] [data-testid="kcap"],
 html[data-upkeep-active="true"] [data-zone="decision-surface"] button[title^="Undo" i] [data-testid="kcap"],
-html[data-upkeep-active="true"] aside.wr-rail-left button[data-testid^="undo-"] [data-testid="kcap"] {
+html[data-upkeep-active="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"], .wr-leaf[data-leaf="controls"]) button[data-testid^="undo-"] [data-testid="kcap"] {
   border-color: color-mix(in srgb, var(--upkeep-undo-button, #e5484d) 55%, transparent) !important;
   color: color-mix(in srgb, var(--upkeep-undo-button, #e5484d) 35%, #ffffff) !important;
 }
@@ -1255,10 +1362,12 @@ html[data-upkeep-active="true"] [aria-label="Pass priority shortcuts"] button[da
 
 html[data-upkeep-active="true"] [data-upkeep-panel="stack"],
 html[data-upkeep-active="true"] [data-stack-panel],
+html[data-upkeep-active="true"] .wr-zone-panel,
 html[data-upkeep-active="true"] [data-zone*="stack" i],
 html[data-upkeep-active="true"] [data-zone^="zone-popout-"],
 html[data-upkeep-active="true"] [data-reveal-tracker-panel],
 html[data-upkeep-active="true"] [data-zone="reveal-tracker-display"],
+html[data-upkeep-active="true"] [data-zone="reveal-display"],
 html[data-upkeep-active="true"] [role="dialog"]:not([data-zone="decision-surface"]),
 html[data-upkeep-active="true"] [data-radix-popper-content-wrapper] > div,
 html[data-upkeep-active="true"] [role="menu"] {
@@ -1289,6 +1398,7 @@ html[data-upkeep-active="true"] [role="menu"] button:hover {
 /* Titlebars inside The Stack, native zone pop-outs & dialogs */
 html[data-upkeep-active="true"] [data-upkeep-panel="stack"] > div:first-child,
 html[data-upkeep-active="true"] [data-stack-panel] > div:first-child,
+html[data-upkeep-active="true"] .wr-zone-header,
 html[data-upkeep-active="true"] [data-zone*="stack" i] > div:first-child,
 html[data-upkeep-active="true"] [data-zone^="zone-popout-"] > div:first-child,
 html[data-upkeep-active="true"] [data-reveal-tracker-panel] > div:first-child {
@@ -1307,7 +1417,8 @@ html[data-upkeep-active="true"] [data-stack-panel],
 html[data-upkeep-active="true"] [data-zone="stack-display"],
 html[data-upkeep-active="true"] [data-zone^="zone-popout-"],
 html[data-upkeep-active="true"] [data-reveal-tracker-panel],
-html[data-upkeep-active="true"] [data-zone="reveal-tracker-display"] {
+html[data-upkeep-active="true"] [data-zone="reveal-tracker-display"],
+html[data-upkeep-active="true"] [data-zone="reveal-display"] {
   z-index: 37 !important;
 }
 
@@ -1340,8 +1451,19 @@ html[data-upkeep-active="true"] [data-zone="gamelog-display"]:not([data-gamelog-
   overflow: visible !important;
 }
 
+/* Endstep native docked log leaf ([data-leaf="logArea"] / [data-log-area]) — style cleanly without hijacking layout */
+html[data-upkeep-active="true"] [data-leaf="logArea"] [data-log-area],
+html[data-upkeep-active="true"] [data-leaf="logArea"] [data-testid="log-area"],
+html[data-upkeep-active="true"] [data-log-area] {
+  background: var(--upkeep-bg-surface) !important;
+  border-color: var(--upkeep-border) !important;
+  border-radius: 0 !important;
+  color: var(--upkeep-text-primary) !important;
+  font-family: var(--upkeep-font-sans) !important;
+}
+
 html[data-upkeep-active="true"][data-upkeep-logs-docked="true"] [data-gamelog-panel],
-html[data-upkeep-active="true"][data-upkeep-logs-docked="true"] [data-zone="gamelog-display"]:not([data-gamelog-panel] *) {
+html[data-upkeep-active="true"][data-upkeep-logs-docked="true"] [data-zone="gamelog-display"]:not([data-gamelog-panel] *):not([data-leaf="logArea"] *) {
   position: fixed !important;
   inset: auto !important;
   left: var(--upkeep-log-left, 6px) !important;
@@ -1361,16 +1483,17 @@ html[data-upkeep-active="true"][data-upkeep-logs-docked="true"] [data-zone="game
 }
 
 html[data-upkeep-active="true"][data-upkeep-logs-docked="true"][data-upkeep-log-squeezed="true"] [data-gamelog-panel],
-html[data-upkeep-active="true"][data-upkeep-logs-docked="true"][data-upkeep-log-squeezed="true"] [data-zone="gamelog-display"]:not([data-gamelog-panel] *) {
+html[data-upkeep-active="true"][data-upkeep-logs-docked="true"][data-upkeep-log-squeezed="true"] [data-zone="gamelog-display"]:not([data-gamelog-panel] *):not([data-leaf="logArea"] *) {
   visibility: hidden !important;
   pointer-events: none !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-logs-docked="true"] [data-gamelog-panel] [data-gamelog-resize] {
+html[data-upkeep-active="true"][data-upkeep-logs-docked="true"] [data-gamelog-panel] :is([data-gamelog-resize], .wr-zone-resize-grip) {
   display: none !important;
 }
 
-html[data-upkeep-active="true"] [data-gamelog-panel] [data-gamelog-titlebar] {
+html[data-upkeep-active="true"] [data-gamelog-panel] [data-gamelog-titlebar],
+html[data-upkeep-active="true"] [data-zone="gamelog-display"] .wr-zone-header {
   background: var(--upkeep-bg-elevated) !important;
   border-bottom: 1px solid var(--upkeep-border) !important;
   padding: 5px 8px !important;
@@ -1382,7 +1505,7 @@ html[data-upkeep-active="true"] [data-gamelog-panel] [data-gamelog-titlebar] {
 }
 
 /* Hide floating drag grip while docked in left rail to reclaim space for the title */
-html[data-upkeep-active="true"][data-upkeep-logs-docked="true"] [data-gamelog-panel] [data-gamelog-titlebar] .gl-grip,
+html[data-upkeep-active="true"][data-upkeep-logs-docked="true"] [data-gamelog-panel] [data-gamelog-titlebar] :is(.gl-grip, .wr-zone-grip),
 html[data-upkeep-active="true"][data-upkeep-logs-docked="true"] [data-gamelog-panel] [data-gamelog-titlebar] > svg:first-child,
 html[data-upkeep-active="true"][data-upkeep-logs-docked="true"] [data-gamelog-panel] [data-gamelog-titlebar] > :first-child:not(button):not(:last-child) > svg:first-child {
   display: none !important;
@@ -1410,7 +1533,7 @@ html[data-upkeep-active="true"][data-upkeep-logs-docked="true"] [data-gamelog-pa
 }
 
 /* Guarantee the Game Log "..." options dropdown menu always stays crisp, readable & properly sized */
-html[data-upkeep-active="true"] [data-gamelog-panel] [role="menu"],
+html[data-upkeep-active="true"] :is([data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"]) [role="menu"],
 html[data-upkeep-active="true"] [data-gamelog-panel] [data-gamelog-titlebar] [role="menu"],
 html[data-upkeep-active="true"] [data-gamelog-panel] [data-gamelog-titlebar] [class*="menu" i]:not(button),
 html[data-upkeep-active="true"] [data-gamelog-panel] [data-gamelog-titlebar] [class*="popover" i]:not(button),
@@ -1430,10 +1553,8 @@ html[data-upkeep-active="true"] [data-gamelog-panel] [data-gamelog-titlebar] [cl
   z-index: 45 !important;
 }
 
-html[data-upkeep-active="true"] [data-gamelog-panel] [role="menu"] button,
-html[data-upkeep-active="true"] [data-gamelog-panel] [role="menu"] [role="menuitem"],
-html[data-upkeep-active="true"] [data-gamelog-panel] [role="menu"] [role="menuitemcheckbox"],
-html[data-upkeep-active="true"] [data-gamelog-panel] [role="menu"] [role="menuitemradio"],
+html[data-upkeep-active="true"] :is([data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"]) [role="menu"] button,
+html[data-upkeep-active="true"] :is([data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"]) [role="menu"] :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]),
 html[data-upkeep-active="true"] [data-gamelog-panel] [data-gamelog-titlebar] [role="menu"] button,
 html[data-upkeep-active="true"] [data-gamelog-panel] [data-gamelog-titlebar] [class*="menu" i]:not(button) button,
 html[data-upkeep-active="true"] [data-gamelog-panel] [data-gamelog-titlebar] [class*="popover" i]:not(button) button,
@@ -1458,8 +1579,8 @@ html[data-upkeep-active="true"] [data-gamelog-panel] [data-gamelog-titlebar] [ro
   background: transparent !important;
 }
 
-html[data-upkeep-active="true"] [data-gamelog-panel] [role="menu"] button:hover,
-html[data-upkeep-active="true"] [data-gamelog-panel] [role="menu"] [role="menuitem"]:hover,
+html[data-upkeep-active="true"] :is([data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"]) [role="menu"] button:hover,
+html[data-upkeep-active="true"] :is([data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"]) [role="menu"] [role="menuitem"]:hover,
 html[data-upkeep-active="true"] [data-gamelog-panel] [data-gamelog-titlebar] [class*="menu" i]:not(button) button:hover,
 html[data-upkeep-active="true"] [data-gamelog-panel] [data-gamelog-titlebar] [class*="popover" i]:not(button) button:hover,
 html[data-upkeep-active="true"] [data-gamelog-panel] [data-gamelog-titlebar] [class*="dropdown" i]:not(button) button:hover {
@@ -1467,7 +1588,7 @@ html[data-upkeep-active="true"] [data-gamelog-panel] [data-gamelog-titlebar] [cl
   color: #ffffff !important;
 }
 
-html[data-upkeep-active="true"] [data-gamelog-panel] .gl-title {
+html[data-upkeep-active="true"] :is([data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"], [data-log-area]) .gl-title {
   font-size: 12px !important;
   font-weight: 700 !important;
   letter-spacing: 0.02em !important;
@@ -1478,7 +1599,7 @@ html[data-upkeep-active="true"] [data-gamelog-panel] .gl-title {
   min-width: 0 !important;
 }
 
-html[data-upkeep-active="true"] [data-gamelog-panel] .gl-turn {
+html[data-upkeep-active="true"] :is([data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"], [data-log-area]) .gl-turn {
   background: color-mix(in srgb, var(--upkeep-gold) 14%, var(--upkeep-bg-surface)) !important;
   border-color: var(--upkeep-border) !important;
   color: var(--upkeep-gold) !important;
@@ -1487,12 +1608,12 @@ html[data-upkeep-active="true"] [data-gamelog-panel] .gl-turn {
 }
 
 /* React-safe MTGO Per-Player Turn Counter display in Game Log headers (#13) */
-html[data-upkeep-active="true"][data-upkeep-mtgo-turns="true"] [data-gamelog-panel] .gl-turn-num[data-upkeep-turn-display] {
+html[data-upkeep-active="true"][data-upkeep-mtgo-turns="true"] :is([data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"], [data-log-area]) .gl-turn-num[data-upkeep-turn-display] {
   font-size: 0 !important;
   line-height: 0 !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-mtgo-turns="true"] [data-gamelog-panel] .gl-turn-num[data-upkeep-turn-display]::before {
+html[data-upkeep-active="true"][data-upkeep-mtgo-turns="true"] :is([data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"], [data-log-area]) .gl-turn-num[data-upkeep-turn-display]::before {
   content: attr(data-upkeep-turn-display);
   font-size: 11px !important;
   line-height: 1.3 !important;
@@ -1501,12 +1622,12 @@ html[data-upkeep-active="true"][data-upkeep-mtgo-turns="true"] [data-gamelog-pan
   color: inherit !important;
 }
 
-html[data-upkeep-active="true"] [data-gamelog-panel] .gl-row {
+html[data-upkeep-active="true"] :is([data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"], [data-log-area]) .gl-row {
   font-size: 12px !important;
   line-height: 1.45 !important;
 }
 
-html[data-upkeep-active="true"] [data-gamelog-panel] .gl-card-name {
+html[data-upkeep-active="true"] :is([data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"], [data-log-area]) .gl-card-name {
   color: var(--upkeep-gold) !important;
   font-weight: 600 !important;
 }
@@ -1546,7 +1667,7 @@ html[data-upkeep-active="true"] aside.wr-rail-right {
   contain: none !important;
 }
 
-html[data-upkeep-active="true"] aside.wr-rail-right button[data-testid="reveals-button"] {
+html[data-upkeep-active="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) button[data-testid="reveals-button"] {
   background: var(--upkeep-bg-surface) !important;
   border-color: var(--upkeep-border) !important;
   color: var(--upkeep-text-secondary) !important;
@@ -1554,7 +1675,7 @@ html[data-upkeep-active="true"] aside.wr-rail-right button[data-testid="reveals-
   margin-right: 6px !important;
 }
 
-html[data-upkeep-active="true"] aside.wr-rail-right button[data-testid="hold-priority-chip"] {
+html[data-upkeep-active="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"], .wr-leaf[data-leaf="controls"]) button[data-testid="hold-priority-chip"] {
   background: var(--upkeep-bg-surface) !important;
   border-color: var(--upkeep-border) !important;
   color: var(--upkeep-text-secondary) !important;
@@ -2210,7 +2331,8 @@ html[data-upkeep-active="true"] aside[data-testid="chip-column"] [data-slot-id]:
   pointer-events: auto !important;
 }
 
-html[data-upkeep-active="true"] .es-al-stack {
+html[data-upkeep-active="true"] .es-al-stack,
+html[data-upkeep-active="true"] .es-notices {
   top: var(--upkeep-notices-top, 12px) !important;
   right: var(--upkeep-notices-right, 276px) !important;
   left: auto !important;
@@ -2218,8 +2340,8 @@ html[data-upkeep-active="true"] .es-al-stack {
   max-width: min(340px, calc(100vw - var(--upkeep-notices-right, 276px) - 24px)) !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-hide-toasts="true"] #root > div.fixed.pointer-events-none[class*="z-[200]"]:not(:has([data-testid="chip-column"], [data-testid="notice-chip"], .es-al-stack, .es-notices, [role="dialog"], [role="alertdialog"], [data-zone="decision-surface"])),
-html[data-upkeep-active="true"][data-upkeep-hide-toasts="true"] div.fixed.bottom-20[class*="z-[200]"]:not(:has([data-testid="chip-column"], [data-testid="notice-chip"], .es-al-stack, .es-notices, [role="dialog"], [role="alertdialog"], [data-zone="decision-surface"])),
+html[data-upkeep-active="true"][data-upkeep-hide-toasts="true"] #root > div.fixed.pointer-events-none[class*="z-[200]"]:not(:has([data-testid="chip-column"], [data-testid="notice-chip"], [data-testid="notice"], [data-testid="notice-row"], [data-testid="toast"], .es-al-stack, .es-notices, [role="dialog"], [role="alertdialog"], [data-zone="decision-surface"])),
+html[data-upkeep-active="true"][data-upkeep-hide-toasts="true"] div.fixed.bottom-20[class*="z-[200]"]:not(:has([data-testid="chip-column"], [data-testid="notice-chip"], [data-testid="notice"], [data-testid="notice-row"], [data-testid="toast"], .es-al-stack, .es-notices, [role="dialog"], [role="alertdialog"], [data-zone="decision-surface"])),
 html[data-upkeep-active="true"][data-upkeep-hide-toasts="true"] [data-upkeep-hidden-toast="true"] {
   display: none !important;
   visibility: hidden !important;
@@ -2264,7 +2386,8 @@ html[data-upkeep-active="true"][data-upkeep-hide-toasts="true"] [data-upkeep-hid
  *       (100% native click, right-click yield popup, stops, tooltips, zero delta)
  * ============================================================================ */
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"]:not([data-upkeep-timeline-pos="above-hand"]) .wr-main-col > [style*="--gradient-midline"] {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"]:not([data-upkeep-timeline-pos="above-hand"]) :is(.wr-main-col, .wr-leaf[data-leaf="board"]) > [style*="--gradient-midline"],
+html[data-upkeep-active="true"][data-upkeep-timeline="true"]:not([data-upkeep-timeline-pos="above-hand"]) .wr-leaf[data-leaf="board"] [style*="--gradient-midline"] {
   height: 46px !important;
   min-height: 46px !important;
   background-image: none !important;
@@ -2282,8 +2405,8 @@ html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-timelin
   margin-top: 0 !important;
 }
 
-/* Compact Turn & Priority Card at Top of Right Rail */
-html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right .wr-phase-bar--vertical {
+/* Compact Turn & Priority Card at Top of Right Rail (legacy aside.wr-rail-right + new .wr-leaf[data-leaf="phase"]) */
+html[data-upkeep-active="true"][data-upkeep-timeline="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-phase-bar--vertical {
   display: flex !important;
   flex-direction: column !important;
   gap: 5px !important;
@@ -2305,11 +2428,24 @@ html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right
   will-change: auto !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right .wr-phase-bar--vertical[data-turn="opp"] {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-phase-bar--vertical[data-turn="opp"] {
   border-color: rgba(124, 174, 230, 0.42) !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right .wr-turn-chip {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-phase-head {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+html[data-upkeep-active="true"][data-upkeep-timeline="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-phase-next {
+  border-radius: 0 !important;
+  background: var(--upkeep-btn-bg) !important;
+  border: 1px solid var(--upkeep-gold-soft) !important;
+  color: var(--upkeep-text-primary) !important;
+}
+
+html[data-upkeep-active="true"][data-upkeep-timeline="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-turn-chip {
   display: flex !important;
   flex-wrap: wrap !important;
   align-items: center !important;
@@ -2324,7 +2460,7 @@ html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right
   box-shadow: none !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right .wr-turn-owner {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-turn-owner {
   font-size: 11px !important;
   font-weight: 700 !important;
   letter-spacing: 0.06em !important;
@@ -2332,11 +2468,11 @@ html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right
   color: var(--upkeep-gold) !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right .wr-turn-chip[data-live="opp"] .wr-turn-owner {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-turn-chip[data-live="opp"] .wr-turn-owner {
   color: #8cbef5 !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right .wr-turn-meta {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-turn-meta {
   display: inline-flex !important;
   align-items: center !important;
   gap: 4px !important;
@@ -2347,12 +2483,12 @@ html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right
 }
 
 /* React-safe MTGO Per-Player Turn Counter display in Top-Right Turn Chip (#13) */
-html[data-upkeep-active="true"][data-upkeep-mtgo-turns="true"] aside.wr-rail-right .wr-turn-chip [data-upkeep-turn-display] {
+html[data-upkeep-active="true"][data-upkeep-mtgo-turns="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-turn-chip [data-upkeep-turn-display] {
   font-size: 0 !important;
   line-height: 0 !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-mtgo-turns="true"] aside.wr-rail-right .wr-turn-chip [data-upkeep-turn-display]::before {
+html[data-upkeep-active="true"][data-upkeep-mtgo-turns="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-turn-chip [data-upkeep-turn-display]::before {
   content: attr(data-upkeep-turn-display);
   font-size: 11px !important;
   line-height: 1.2 !important;
@@ -2361,16 +2497,16 @@ html[data-upkeep-active="true"][data-upkeep-mtgo-turns="true"] aside.wr-rail-rig
   color: var(--upkeep-text-primary) !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-mtgo-turns="true"] aside.wr-rail-right .wr-turn-chip [data-upkeep-turn-display] > * {
+html[data-upkeep-active="true"][data-upkeep-mtgo-turns="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-turn-chip [data-upkeep-turn-display] > * {
   font-size: 11px !important;
   line-height: 1.2 !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right .wr-turn-sep {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-turn-sep {
   display: none !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right .wr-turn-player {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-turn-player {
   width: 100% !important;
   font-size: 11px !important;
   font-weight: 500 !important;
@@ -2380,7 +2516,7 @@ html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right
   margin-top: 1px !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right .wr-priority-badge {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-priority-badge {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -2397,13 +2533,13 @@ html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right
   text-transform: uppercase !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right .wr-priority-badge.wr-priority-badge-mine {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-priority-badge.wr-priority-badge-mine {
   background: rgba(201, 164, 92, 0.16) !important;
   border-color: rgba(201, 164, 92, 0.5) !important;
   color: var(--upkeep-gold) !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right .wr-phase-legend {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-phase-legend {
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
@@ -2419,7 +2555,7 @@ html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right
 }
 
 /* Real Endstep .wr-pb-rail positioned horizontally along the battlefield midline (46px with clearance for top/bottom arrows) */
-html[data-upkeep-active="true"][data-upkeep-timeline="true"] aside.wr-rail-right .wr-phase-bar--vertical .wr-pb-rail {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-phase-bar--vertical .wr-pb-rail {
   position: fixed !important;
   left: var(--upkeep-tl-left, 278px) !important;
   top: var(--upkeep-tl-top, 380px) !important;
@@ -2710,6 +2846,7 @@ html[data-upkeep-active="true"][data-upkeep-hud="true"][data-upkeep-compact-h="t
   margin-top: 3px !important;
 }
 
+html[data-upkeep-active="true"][data-upkeep-hud="true"][data-upkeep-compact-h="true"] .wr-plate .wr-tally-cell,
 html[data-upkeep-active="true"][data-upkeep-hud="true"][data-upkeep-compact-h="true"] .wr-plate [title="Library (deck) size"],
 html[data-upkeep-active="true"][data-upkeep-hud="true"][data-upkeep-compact-h="true"] .wr-plate [data-zone-anchor="opp-hand"],
 html[data-upkeep-active="true"][data-upkeep-hud="true"][data-upkeep-compact-h="true"] .wr-plate button[data-zone-anchor="my-library"],
@@ -2722,6 +2859,7 @@ html[data-upkeep-active="true"][data-upkeep-hud="true"][data-upkeep-compact-h="t
   gap: 3px !important;
 }
 
+html[data-upkeep-active="true"][data-upkeep-hud="true"][data-upkeep-compact-h="true"] .wr-plate .wr-tally-n,
 html[data-upkeep-active="true"][data-upkeep-hud="true"][data-upkeep-compact-h="true"] .wr-plate [title="Library (deck) size"] [data-zone-count],
 html[data-upkeep-active="true"][data-upkeep-hud="true"][data-upkeep-compact-h="true"] .wr-plate [data-zone-anchor="opp-hand"] [data-zone-count],
 html[data-upkeep-active="true"][data-upkeep-hud="true"][data-upkeep-compact-h="true"] .wr-plate button[data-zone-anchor="my-library"] [data-zone-count],
@@ -2743,8 +2881,8 @@ html[data-upkeep-active="true"][data-upkeep-hud="true"][data-upkeep-compact-h="t
 }
 
 html[data-upkeep-active="true"][data-upkeep-compact-h="true"] [data-zone="decision-surface"] .wr-ds-banner,
-html[data-upkeep-active="true"][data-upkeep-compact-h="true"] aside.wr-rail-left [data-zone="decision-surface"][role="status"] > :first-child,
-html[data-upkeep-active="true"][data-upkeep-compact-h="true"] aside.wr-rail-left [data-upkeep-waiting="true"] [data-upkeep-waiting-head="true"] {
+html[data-upkeep-active="true"][data-upkeep-compact-h="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:is([role="status"], [data-state="waiting"]) > :first-child,
+html[data-upkeep-active="true"][data-upkeep-compact-h="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-upkeep-waiting="true"] [data-upkeep-waiting-head="true"] {
   height: 24px !important;
   min-height: 24px !important;
   max-height: 24px !important;
@@ -2752,15 +2890,15 @@ html[data-upkeep-active="true"][data-upkeep-compact-h="true"] aside.wr-rail-left
   padding: 0 8px !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-compact-h="true"] [data-zone="decision-surface"] .wr-ds-body {
+html[data-upkeep-active="true"][data-upkeep-compact-h="true"] [data-zone="decision-surface"] :is(.wr-ds-body, .pk-frame-body, .pk-body) {
   padding: 7px 8px !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-compact-h="true"] [data-zone="decision-surface"] .wr-ds-title {
+html[data-upkeep-active="true"][data-upkeep-compact-h="true"] [data-zone="decision-surface"] :is(.wr-ds-title, .at-card-title, .bp-dmg-head) {
   font-size: 12px !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-compact-h="true"] [data-zone="decision-surface"] .wr-ds-message {
+html[data-upkeep-active="true"][data-upkeep-compact-h="true"] [data-zone="decision-surface"] :is(.wr-ds-message, .at-card-question) {
   font-size: 11px !important;
   line-height: 1.3 !important;
 }
@@ -2776,20 +2914,21 @@ html[data-upkeep-active="true"][data-upkeep-compact-h="true"] [data-zone="decisi
   font-size: 10.5px !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-compact-h="true"] aside.wr-rail-left [data-zone="decision-surface"][role="status"] > :nth-child(2),
-html[data-upkeep-active="true"][data-upkeep-compact-h="true"] aside.wr-rail-left [data-upkeep-waiting="true"] [data-upkeep-waiting-msg="true"] {
+html[data-upkeep-active="true"][data-upkeep-compact-h="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:is([role="status"], [data-state="waiting"]) > :nth-child(2),
+html[data-upkeep-active="true"][data-upkeep-compact-h="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-upkeep-waiting="true"] [data-upkeep-waiting-msg="true"] {
   padding: 12px !important;
   gap: 6px !important;
   font-size: 12px !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-compact-h="true"] aside.wr-rail-left [data-zone="decision-surface"][role="status"] > :nth-child(2)::before,
-html[data-upkeep-active="true"][data-upkeep-compact-h="true"] aside.wr-rail-left [data-upkeep-waiting="true"] [data-upkeep-waiting-msg="true"]::before {
+html[data-upkeep-active="true"][data-upkeep-compact-h="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:is([role="status"], [data-state="waiting"]) > :nth-child(2)::before,
+html[data-upkeep-active="true"][data-upkeep-compact-h="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-upkeep-waiting="true"] [data-upkeep-waiting-msg="true"]::before {
   width: 22px;
   height: 22px;
 }
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"]:not([data-upkeep-timeline-pos="above-hand"])[data-upkeep-compact-h="true"] .wr-main-col > [style*="--gradient-midline"] {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"]:not([data-upkeep-timeline-pos="above-hand"])[data-upkeep-compact-h="true"] :is(.wr-main-col, .wr-leaf[data-leaf="board"]) > [style*="--gradient-midline"],
+html[data-upkeep-active="true"][data-upkeep-timeline="true"]:not([data-upkeep-timeline-pos="above-hand"])[data-upkeep-compact-h="true"] .wr-leaf[data-leaf="board"] [style*="--gradient-midline"] {
   height: 40px !important;
   min-height: 40px !important;
 }
@@ -2803,7 +2942,7 @@ html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-timelin
   margin-top: 0 !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact-h="true"] aside.wr-rail-right .wr-phase-bar--vertical .wr-pb-rail {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact-h="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-phase-bar--vertical .wr-pb-rail {
   height: 40px !important;
   padding: 0 8px !important;
   gap: 3px !important;
@@ -2834,27 +2973,27 @@ html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact
   font-size: 9.5px !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact-h="true"] aside.wr-rail-right .wr-phase-bar--vertical {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact-h="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-phase-bar--vertical {
   padding: 5px 7px !important;
   gap: 3px !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact-h="true"] aside.wr-rail-right .wr-turn-chip {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact-h="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-turn-chip {
   padding: 4px 6px !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact-h="true"] aside.wr-rail-right .wr-turn-owner,
-html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact-h="true"] aside.wr-rail-right .wr-turn-meta,
-html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact-h="true"] aside.wr-rail-right .wr-turn-player {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact-h="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-turn-owner,
+html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact-h="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-turn-meta,
+html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact-h="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-turn-player {
   font-size: 10px !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact-h="true"] aside.wr-rail-right .wr-priority-badge {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact-h="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-priority-badge {
   padding: 3px 6px !important;
   font-size: 9.5px !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact-h="true"] aside.wr-rail-right .wr-phase-legend {
+html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact-h="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-phase-legend {
   font-size: 8.5px !important;
   gap: 8px !important;
 }
@@ -2941,7 +3080,7 @@ html[data-upkeep-active="true"][data-upkeep-compact-left="true"] [data-gamelog-p
   white-space: nowrap !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-compact-left="true"] [data-gamelog-panel] .gl-row {
+html[data-upkeep-active="true"][data-upkeep-compact-left="true"] :is([data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"], [data-log-area]) .gl-row {
   font-size: 11px !important;
   line-height: 1.38 !important;
 }
@@ -2953,7 +3092,7 @@ html[data-upkeep-active="true"][data-upkeep-compact-left="true"] .upkeep-log-doc
 }
 
 /* Compact right rail width (<= 212px): eliminates Graveyard title truncation and maximizes card thumbnail area */
-html[data-upkeep-active="true"][data-upkeep-compact-right="true"] aside.wr-rail-right .wr-phase-bar--vertical {
+html[data-upkeep-active="true"][data-upkeep-compact-right="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-phase-bar--vertical {
   margin: 0 4px !important;
   padding: 5px 6px !important;
 }
@@ -3087,19 +3226,19 @@ html[data-upkeep-active="true"][data-upkeep-priority-hl="frame"][data-upkeep-my-
 }
 
 /* Left panel: inner outline + soft glow on the docked decision box only (not the log or the
-   waiting card). Drawn inside the box (negative offset / inset shadow) because the rail clips overflow. */
-html[data-upkeep-active="true"][data-upkeep-priority-hl="panel"][data-upkeep-my-action="true"] aside.wr-rail-left [data-zone="decision-surface"]:not([role="status"]):not([data-upkeep-waiting="true"]),
-html[data-upkeep-active="true"][data-upkeep-priority-hl="panel-board"][data-upkeep-my-action="true"] aside.wr-rail-left [data-zone="decision-surface"]:not([role="status"]):not([data-upkeep-waiting="true"]),
-html[data-upkeep-active="true"][data-upkeep-priority-hl="half-panel"][data-upkeep-my-action="true"] aside.wr-rail-left [data-zone="decision-surface"]:not([role="status"]):not([data-upkeep-waiting="true"]) {
+   waiting/idle card). Drawn inside the box (negative offset / inset shadow) because the rail clips overflow. */
+html[data-upkeep-active="true"][data-upkeep-priority-hl="panel"][data-upkeep-my-action="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([data-upkeep-waiting="true"]),
+html[data-upkeep-active="true"][data-upkeep-priority-hl="panel-board"][data-upkeep-my-action="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([data-upkeep-waiting="true"]),
+html[data-upkeep-active="true"][data-upkeep-priority-hl="half-panel"][data-upkeep-my-action="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([data-upkeep-waiting="true"]) {
   outline: 2px solid var(--upkeep-priority-frame-color) !important;
   outline-offset: -2px !important;
   box-shadow: inset 0 0 18px color-mix(in srgb, var(--upkeep-priority-frame-color) 35%, transparent) !important;
 }
 
 /* The body has an opaque background, so the glow is repeated on it to stay visible. */
-html[data-upkeep-active="true"][data-upkeep-priority-hl="panel"][data-upkeep-my-action="true"] aside.wr-rail-left [data-zone="decision-surface"]:not([role="status"]):not([data-upkeep-waiting="true"]) .wr-ds-body,
-html[data-upkeep-active="true"][data-upkeep-priority-hl="panel-board"][data-upkeep-my-action="true"] aside.wr-rail-left [data-zone="decision-surface"]:not([role="status"]):not([data-upkeep-waiting="true"]) .wr-ds-body,
-html[data-upkeep-active="true"][data-upkeep-priority-hl="half-panel"][data-upkeep-my-action="true"] aside.wr-rail-left [data-zone="decision-surface"]:not([role="status"]):not([data-upkeep-waiting="true"]) .wr-ds-body {
+html[data-upkeep-active="true"][data-upkeep-priority-hl="panel"][data-upkeep-my-action="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([data-upkeep-waiting="true"]) :is(.wr-ds-body, .pk-frame-body, .pk-body),
+html[data-upkeep-active="true"][data-upkeep-priority-hl="panel-board"][data-upkeep-my-action="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([data-upkeep-waiting="true"]) :is(.wr-ds-body, .pk-frame-body, .pk-body),
+html[data-upkeep-active="true"][data-upkeep-priority-hl="half-panel"][data-upkeep-my-action="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([data-upkeep-waiting="true"]) :is(.wr-ds-body, .pk-frame-body, .pk-body) {
   box-shadow: inset 0 0 18px color-mix(in srgb, var(--upkeep-priority-frame-color) 22%, transparent) !important;
 }
 
@@ -3164,23 +3303,23 @@ html[data-upkeep-active="true"][data-upkeep-priority-bar="true"][data-upkeep-pri
   border-color: color-mix(in srgb, var(--upkeep-priority-opp, #6ea8f0) 68%, transparent) !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-priority-bar="true"][data-upkeep-priority-owner="me"] aside.wr-rail-right .wr-phase-bar--vertical {
+html[data-upkeep-active="true"][data-upkeep-priority-bar="true"][data-upkeep-priority-owner="me"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-phase-bar--vertical {
   border-bottom-color: var(--upkeep-priority-me, #ffc83d) !important;
   box-shadow: inset 0 2px 0 var(--upkeep-priority-me, #ffc83d) !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-priority-bar="true"][data-upkeep-priority-owner="opp"] aside.wr-rail-right .wr-phase-bar--vertical {
+html[data-upkeep-active="true"][data-upkeep-priority-bar="true"][data-upkeep-priority-owner="opp"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-phase-bar--vertical {
   border-bottom-color: var(--upkeep-priority-opp, #6ea8f0) !important;
   box-shadow: inset 0 2px 0 var(--upkeep-priority-opp, #6ea8f0) !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-priority-bar="true"][data-upkeep-priority-owner="me"] aside.wr-rail-right .wr-priority-badge {
+html[data-upkeep-active="true"][data-upkeep-priority-bar="true"][data-upkeep-priority-owner="me"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-priority-badge {
   border-color: var(--upkeep-priority-me, #ffc83d) !important;
   background: color-mix(in srgb, var(--upkeep-priority-me, #ffc83d) 18%, var(--upkeep-bg-rail)) !important;
   color: var(--upkeep-priority-me, #ffc83d) !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-priority-bar="true"][data-upkeep-priority-owner="opp"] aside.wr-rail-right .wr-priority-badge {
+html[data-upkeep-active="true"][data-upkeep-priority-bar="true"][data-upkeep-priority-owner="opp"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-priority-badge {
   border-color: var(--upkeep-priority-opp, #6ea8f0) !important;
   background: color-mix(in srgb, var(--upkeep-priority-opp, #6ea8f0) 16%, var(--upkeep-bg-rail)) !important;
   color: var(--upkeep-priority-opp, #6ea8f0) !important;
@@ -3377,14 +3516,12 @@ html[data-upkeep-active="true"][data-upkeep-priority-bar="true"][data-upkeep-pri
  *     selection, attacker/blocker, hand, stack, and graveyard cues.
  * ============================================================================ */
 
-html[data-upkeep-active="true"][data-upkeep-hide-perm-glow="true"] .zone-battlefield .card-playable:not(.state-valid):not(.state-selected):not(.wr-mk-target):not(.wr-mk-target-locked),
-html[data-upkeep-active="true"][data-upkeep-hide-perm-glow="true"] [data-half] .card-playable:not(.state-valid):not(.state-selected):not(.wr-mk-target):not(.wr-mk-target-locked) {
+html[data-upkeep-active="true"][data-upkeep-hide-perm-glow="true"] :is(.zone-battlefield, [data-half], [data-board-view]) .card-playable:not(.state-valid):not(.state-selected):not(.wr-mk-target):not(.wr-mk-target-locked) {
   --mk-halo-shadow: none !important;
   box-shadow: none !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-hide-perm-glow="true"] .zone-battlefield .card-playable:not(.state-valid):not(.state-selected):not(.wr-mk-target):not(.wr-mk-target-locked)::before,
-html[data-upkeep-active="true"][data-upkeep-hide-perm-glow="true"] [data-half] .card-playable:not(.state-valid):not(.state-selected):not(.wr-mk-target):not(.wr-mk-target-locked)::before {
+html[data-upkeep-active="true"][data-upkeep-hide-perm-glow="true"] :is(.zone-battlefield, [data-half], [data-board-view]) .card-playable:not(.state-valid):not(.state-selected):not(.wr-mk-target):not(.wr-mk-target-locked)::before {
   box-shadow: none !important;
   display: none !important;
 }
@@ -3393,21 +3530,21 @@ html[data-upkeep-active="true"][data-upkeep-hide-perm-glow="true"] [data-half] .
  * 14. SLIM RIGHT RAIL (#26): turn owner + turn + storm only; fullscreen button
  *     parked on the left rail for more graveyard room.
  * ============================================================================ */
-html[data-upkeep-active="true"][data-upkeep-slim-rail="true"] aside.wr-rail-right :is(.wr-turn-player, .wr-play-draw-chip, .wr-priority-badge, .wr-phase-legend) {
+html[data-upkeep-active="true"][data-upkeep-slim-rail="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) :is(.wr-turn-player, .wr-play-draw-chip, .wr-priority-badge, .wr-phase-legend) {
   display: none !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-slim-rail="true"] aside.wr-rail-right .wr-turn-chip {
+html[data-upkeep-active="true"][data-upkeep-slim-rail="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-turn-chip {
   flex-wrap: nowrap !important;
   padding: 4px 8px !important;
 }
 
 /* The fullscreen row leaves the flow (display: contents) and its button is pinned to the left rail. */
-html[data-upkeep-active="true"][data-upkeep-slim-rail="true"] aside.wr-rail-right > div:has(> button[aria-label*="fullscreen" i]:only-child) {
+html[data-upkeep-active="true"][data-upkeep-slim-rail="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) > div:has(> button[aria-label*="fullscreen" i]:only-child) {
   display: contents !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-slim-rail="true"] aside.wr-rail-right button[aria-label*="fullscreen" i] {
+html[data-upkeep-active="true"][data-upkeep-slim-rail="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) button[aria-label*="fullscreen" i] {
   position: fixed !important;
   top: 4px !important;
   left: calc(var(--upkeep-left-rail-right, 208px) - 30px) !important;
