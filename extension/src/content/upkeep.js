@@ -4060,8 +4060,11 @@
     const currentStep = document.querySelector('.wr-pb-rail .wr-pb--current');
     const turnChip = rightRail?.querySelector('.wr-turn-chip') || document.querySelector('.wr-turn-chip');
     const turnOwner = rightRail?.querySelector('.wr-turn-owner') || document.querySelector('.wr-turn-owner');
+    const activeMyPlate = document.querySelector('.wr-plate[data-me="true"][data-active-turn="true"]');
+    const activeOppPlate = document.querySelector('.wr-plate:not([data-me="true"])[data-active-turn="true"]');
 
     let turn =
+      (activeMyPlate ? 'mine' : activeOppPlate ? 'opp' : '') ||
       selfHalf?.getAttribute('data-turn') ||
       currentStep?.getAttribute('data-turn') ||
       phaseBar?.getAttribute('data-turn') ||
@@ -4190,21 +4193,32 @@
       }
     }
 
-    // 2. Update Top-Right Turn Chip (.wr-turn-chip / .wr-turn-meta)
+    // 2. Update Top-Right Turn Chip (.wr-turn-num / .wr-turn-meta)
     const turnChip = getRightRailContainer()?.querySelector('.wr-turn-chip') || document.querySelector('.wr-turn-chip');
     if (!turnChip) return;
 
     const metaEl = turnChip.querySelector('.wr-turn-meta') || turnChip;
-    const leafCandidates = Array.from(metaEl.querySelectorAll('*')).filter((el) => el.children.length === 0);
+    const explicitTurnNum = turnChip.querySelector('.wr-turn-num');
     let targetEl = null;
     let targetRawText = '';
 
-    for (const el of leafCandidates) {
-      const txt = (el.textContent || '').trim();
-      if (/\bturn\s*\d+\b/i.test(txt) || /^t\s*\d+$/i.test(txt)) {
-        targetEl = el;
+    if (explicitTurnNum) {
+      const txt = (explicitTurnNum.textContent || '').trim();
+      if (/\bturn\s*\d+\b/i.test(txt) || /^t\s*\d+$/i.test(txt) || /^\d+$/.test(txt)) {
+        targetEl = explicitTurnNum;
         targetRawText = txt;
-        break;
+      }
+    }
+
+    if (!targetEl) {
+      const leafCandidates = Array.from(metaEl.querySelectorAll('*')).filter((el) => el.children.length === 0);
+      for (const el of leafCandidates) {
+        const txt = (el.textContent || '').trim();
+        if (/\bturn\s*\d+\b/i.test(txt) || /^t\s*\d+$/i.test(txt)) {
+          targetEl = el;
+          targetRawText = txt;
+          break;
+        }
       }
     }
 
@@ -4223,18 +4237,24 @@
       }
     }
 
-    if (targetEl && targetRawText) {
-      const rawTurn = extractRawTurnNumber(targetRawText);
-      if (rawTurn) {
-        const playerTurn = resolvePlayerTurn(rawTurn);
-        const formatted = formatReplacedTurnLabel(targetRawText, playerTurn);
-        if (targetEl.dataset.upkeepTurnDisplay !== formatted) {
-          targetEl.dataset.upkeepTurnDisplay = formatted;
-        }
-        const tip = `Player turn ${playerTurn} (Endstep total turn ${rawTurn})`;
-        if (targetEl.title !== tip) {
-          targetEl.title = tip;
-        }
+    const rawTurn = targetEl && targetRawText ? extractRawTurnNumber(targetRawText) : null;
+    // Clear any stale display attributes on other elements inside turnChip (e.g. T0 / Opening Hand)
+    turnChip.querySelectorAll('[data-upkeep-turn-display]').forEach((el) => {
+      if (!rawTurn || el !== targetEl) {
+        delete el.dataset.upkeepTurnDisplay;
+        if (el.title && el.title.startsWith('Player turn ')) el.removeAttribute('title');
+      }
+    });
+
+    if (targetEl && rawTurn) {
+      const playerTurn = resolvePlayerTurn(rawTurn);
+      const formatted = formatReplacedTurnLabel(targetRawText, playerTurn);
+      if (formatted && targetEl.dataset.upkeepTurnDisplay !== formatted) {
+        targetEl.dataset.upkeepTurnDisplay = formatted;
+      }
+      const tip = `Player turn ${playerTurn} (Endstep total turn ${rawTurn})`;
+      if (targetEl.title !== tip) {
+        targetEl.title = tip;
       }
     }
   }
