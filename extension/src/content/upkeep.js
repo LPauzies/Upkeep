@@ -323,6 +323,8 @@
   let layoutsSaveTimer = null;
   let domObserver = null;
   let resizeObserver = null;
+  let leafStyleObserver = null;
+  const observedLeafStyleNodes = new WeakSet();
   let syncRaf = 0;
   let cachedAutoPassHeight = 32;
   let lastValidLogGeom = null;
@@ -3544,11 +3546,182 @@
     }
   }
 
+  function clearLeafTreeLeftRail() {
+    const root = document.documentElement;
+    delete root.dataset.upkeepLeafCompactAp;
+    delete root.dataset.upkeepLeafCompactLog;
+    [
+      '--upkeep-leaf-ap-top',
+      '--upkeep-leaf-ap-h',
+      '--upkeep-leaf-dec-top',
+      '--upkeep-leaf-dec-h',
+      '--upkeep-leaf-log-h',
+    ].forEach((prop) => root.style.removeProperty(prop));
+    document.querySelectorAll('[data-upkeep-leaf-line]').forEach((el) => {
+      delete el.dataset.upkeepLeafLine;
+    });
+    document.querySelectorAll('[data-upkeep-leaf-grip]').forEach((el) => {
+      delete el.dataset.upkeepLeafGrip;
+    });
+  }
+
+  function syncLeafTreeLeftRail() {
+    const root = document.documentElement;
+    const apLeaf = document.querySelector('.wr-leaf[data-leaf="autopass"]');
+    const decLeaf = document.querySelector('.wr-leaf[data-leaf="decision"]');
+    const logLeaf = document.querySelector('.wr-leaf[data-leaf="logArea"]');
+
+    if (!apLeaf || !decLeaf) {
+      clearLeafTreeLeftRail();
+      return;
+    }
+
+    if (typeof MutationObserver !== 'undefined') {
+      if (!leafStyleObserver) {
+        leafStyleObserver = new MutationObserver(() => scheduleSync());
+      }
+      [apLeaf, decLeaf, logLeaf].forEach((node) => {
+        if (node && !observedLeafStyleNodes.has(node)) {
+          observedLeafStyleNodes.add(node);
+          leafStyleObserver.observe(node, { attributes: true, attributeFilter: ['style'] });
+        }
+      });
+    }
+
+    // Read Endstep's native inline geometry (immune to our CSS !important overrides)
+    const apLeft = parseFloat(apLeaf.style.left);
+    const apTop = parseFloat(apLeaf.style.top);
+    const apH = parseFloat(apLeaf.style.height);
+    const decLeft = parseFloat(decLeaf.style.left);
+    const decTop = parseFloat(decLeaf.style.top);
+    const decH = parseFloat(decLeaf.style.height);
+
+    if (
+      !Number.isFinite(apLeft) ||
+      !Number.isFinite(apTop) ||
+      !Number.isFinite(apH) ||
+      !Number.isFinite(decLeft) ||
+      !Number.isFinite(decTop) ||
+      !Number.isFinite(decH)
+    ) {
+      clearLeafTreeLeftRail();
+      return;
+    }
+
+    // Only compact when decision sits directly above autopass in the same column
+    if (Math.abs(decLeft - apLeft) > 4 || Math.abs(decTop + decH - apTop) > 4) {
+      clearLeafTreeLeftRail();
+      return;
+    }
+
+    const apScroller = apLeaf.firstElementChild;
+    const apContent =
+      apScroller?.firstElementChild ||
+      apLeaf.querySelector('[aria-label="Pass priority shortcuts"]');
+    const measuredRectH = apContent ? apContent.getBoundingClientRect().height : 0;
+    const measuredScrollH = apContent ? apContent.scrollHeight || 0 : 0;
+    let contentH = Math.ceil(Math.max(measuredRectH, measuredScrollH));
+
+    // Headless / pre-layout fallback only when our 1-row grid is explicitly active
+    if (contentH <= 0) {
+      if (apLeaf.querySelector('[data-upkeep-autopass-grid="true"]')) {
+        contentH = 30;
+      } else {
+        clearLeafTreeLeftRail();
+        return;
+      }
+    }
+
+    const targetApH = Math.max(40, contentH + 12);
+    const reclaim = Math.round(apH - targetApH);
+    if (reclaim < 16) {
+      clearLeafTreeLeftRail();
+      return;
+    }
+
+    const apBottom = apTop + apH;
+    const newApH = targetApH;
+    const newApTop = apBottom - newApH;
+
+    const logLeft = logLeaf ? parseFloat(logLeaf.style.left) : NaN;
+    const logTop = logLeaf ? parseFloat(logLeaf.style.top) : NaN;
+    const logH = logLeaf ? parseFloat(logLeaf.style.height) : NaN;
+    const hasStackedLog = Boolean(
+      logLeaf &&
+        Number.isFinite(logLeft) &&
+        Number.isFinite(logTop) &&
+        Number.isFinite(logH) &&
+        Math.abs(logLeft - decLeft) <= 4 &&
+        Math.abs(logTop + logH - decTop) <= 4
+    );
+
+    const newDecH = hasStackedLog ? decH : newApTop - decTop;
+    const newDecTop = hasStackedLog ? newApTop - newDecH : decTop;
+    const newLogH = hasStackedLog ? newDecTop - logTop : 0;
+
+    const setVar = (name, val) => {
+      if (root.style.getPropertyValue(name) !== val) {
+        root.style.setProperty(name, val);
+      }
+    };
+
+    setVar('--upkeep-leaf-ap-top', `${Math.round(newApTop)}px`);
+    setVar('--upkeep-leaf-ap-h', `${Math.round(newApH)}px`);
+    setVar('--upkeep-leaf-dec-top', `${Math.round(newDecTop)}px`);
+    setVar('--upkeep-leaf-dec-h', `${Math.round(newDecH)}px`);
+    if (hasStackedLog) {
+      setVar('--upkeep-leaf-log-h', `${Math.round(newLogH)}px`);
+      root.dataset.upkeepLeafCompactLog = 'true';
+    } else {
+      root.style.removeProperty('--upkeep-leaf-log-h');
+      root.dataset.upkeepLeafCompactLog = 'false';
+    }
+    root.dataset.upkeepLeafCompactAp = 'true';
+
+    // Realign the matching Leaf-Tree hairlines and resize grips in the same column
+    const layoutRoot = apLeaf.closest('.wr-layout-root') || apLeaf.parentElement;
+    if (layoutRoot) {
+      layoutRoot.querySelectorAll('.wr-leaf-line').forEach((line) => {
+        const lLeft = parseFloat(line.style.left);
+        const lTop = parseFloat(line.style.top);
+        const lH = parseFloat(line.style.height);
+        if (Number.isFinite(lLeft) && Number.isFinite(lTop) && lH <= 2 && Math.abs(lLeft - apLeft) <= 4) {
+          if (Math.abs(lTop - (apTop - 1)) <= 2) {
+            line.dataset.upkeepLeafLine = 'dec-ap';
+            return;
+          }
+          if (hasStackedLog && Math.abs(lTop - (decTop - 1)) <= 2) {
+            line.dataset.upkeepLeafLine = 'log-dec';
+            return;
+          }
+        }
+        if (line.dataset.upkeepLeafLine) delete line.dataset.upkeepLeafLine;
+      });
+
+      layoutRoot.querySelectorAll('.wr-grip--row').forEach((grip) => {
+        const gLeft = parseFloat(grip.style.left);
+        const gTop = parseFloat(grip.style.top);
+        if (Number.isFinite(gLeft) && Number.isFinite(gTop) && Math.abs(gLeft - apLeft) <= 4) {
+          if (Math.abs(gTop - apTop) <= 2) {
+            grip.dataset.upkeepLeafGrip = 'dec-ap';
+            return;
+          }
+          if (hasStackedLog && Math.abs(gTop - decTop) <= 2) {
+            grip.dataset.upkeepLeafGrip = 'log-dec';
+            return;
+          }
+        }
+        if (grip.dataset.upkeepLeafGrip) delete grip.dataset.upkeepLeafGrip;
+      });
+    }
+  }
+
   function syncLogDockGeometry() {
     const root = document.documentElement;
     if (!config.enabled || !isGameRoute()) {
       root.dataset.upkeepLogsDocked = 'false';
       lastValidLogGeom = null;
+      clearLeafTreeLeftRail();
       return;
     }
 
@@ -3562,7 +3735,7 @@
     );
 
     // Endstep Leaf-Tree layout natively places both [data-leaf="decision"] and [data-leaf="logArea"]
-    // with its own ResizeObserver solver — cooperate instead of overriding with fixed coordinates.
+    // with its own ResizeObserver solver — cooperate and reclaim compact Auto-Pass vertical slack.
     if (!leftRail && (isLeafTreeLayout() || nativeLogArea)) {
       root.dataset.upkeepLogsDocked = 'false';
       root.dataset.upkeepLogSqueezed = 'false';
@@ -3571,6 +3744,8 @@
       lastValidLogGeom = null;
       lastDecisionFingerprint = '';
       lastDecisionStableHeight = 0;
+
+      syncLeafTreeLeftRail();
 
       if (nativeLogArea) {
         enhanceLogPanelControls(nativeLogArea, { allowDockBtn: false });
@@ -3586,6 +3761,8 @@
       }
       return;
     }
+
+    clearLeafTreeLeftRail();
 
     const { topPlate: oppPlate, bottomPlate: selfPlate } = getRailPlates(leftRail);
     const pendingGroup = leftRail?.querySelector('[aria-label="Pending actions"]');
@@ -4594,6 +4771,7 @@
     delete root.dataset.upkeepCompactRight;
     delete root.dataset.upkeepCompactH;
     clearPerPlayerTurnDisplays();
+    clearLeafTreeLeftRail();
     [
       '--upkeep-ds-height',
       '--upkeep-ds-max-height',
@@ -4788,6 +4966,7 @@
       document.querySelector('.wr-leaf[data-leaf="hand"]'),
       document.querySelector('.wr-leaf[data-leaf="phase"]'),
       document.querySelector('.wr-leaf[data-leaf="decision"]'),
+      document.querySelector('.wr-leaf[data-leaf="autopass"]'),
       document.querySelector('.wr-leaf[data-leaf="logArea"]'),
       document.querySelector('[data-board-view="own"]'),
       document.querySelector('[data-board-view="other"]'),

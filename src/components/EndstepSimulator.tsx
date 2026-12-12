@@ -208,8 +208,8 @@ const COMPARISON_MATRIX = [
   },
   {
     zone: 'Auto-Pass & Log Rail',
-    endstep: '3 stacked full-width Auto-Pass rows eat ~135px; Log uses combined turn numbers (T1 / T2)',
-    upkeep: 'Single-row compact Auto-Pass bar reclaims vertical space; MTGO per-player turn numbers (T1 / T1)',
+    endstep: '3 stacked full-width Auto-Pass rows eat ~152px; Log uses combined turn numbers (T1 / T2)',
+    upkeep: 'Single-row compact Auto-Pass bar automatically reclaims ~110px for the Log; MTGO per-player turn numbers (T1 / T1)',
   },
   {
     zone: 'Battlefield & Phases',
@@ -225,24 +225,24 @@ const COMPARISON_MATRIX = [
 
 const NEXT_OPPORTUNITIES = [
   {
-    title: 'Auto-reclaim Auto-Pass split height',
+    title: 'Auto-reclaim Auto-Pass split height (Shipped)',
     detail:
-      'Endstep’s Leaf-Tree still reserves ~150px for its 3 stacked Auto-Pass rows after Upkeep compacts them into 1 row. Automatically rebalancing the left-rail split gives the Log & Decision box ~100px more breathing room with zero manual dragging.',
-  },
-  {
-    title: 'Optional "Z Z Z" summoning-sickness cleanup',
-    detail:
-      'Endstep’s new creature cards overlay large "Z Z Z" watermarks over card art. Adding a toggle (next to Hide Playable Ability Glow) replaces it with a subtle corner indicator.',
-  },
-  {
-    title: 'Compact / docked Stack mode',
-    detail:
-      'The new floating Stack window (166×259px) can sit right on top of top-left battlefield permanents. A compact text-list Stack option keeps the full board unobstructed during big stack wars.',
+      'Implemented: Upkeep now compacts the Leaf-Tree Auto-Pass leaf to its exact 1-row content height, slides Decision flush above it, expands the Game Log by ~110px, and realigns hairlines and grips.',
   },
   {
     title: 'Highlight non-empty Graveyard & Exile tallies',
     detail:
       'Tinting the skull / exile cells inside the horizontal .wr-tally strip when count > 0 makes Delirium, Escape, and Flashback threats readable at a glance.',
+  },
+  {
+    title: 'Optional "Z Z Z" summoning-sickness cleanup',
+    detail:
+      'Endstep’s new creature cards overlay large "Z Z Z" watermarks over card art. An optional toggle could soften or replace it with a subtle corner indicator.',
+  },
+  {
+    title: 'Compact / docked Stack mode',
+    detail:
+      'The floating Stack window (166×259px) can sit over top-left battlefield permanents. A compact text-list Stack option would keep the full board unobstructed during big stack wars.',
   },
 ];
 

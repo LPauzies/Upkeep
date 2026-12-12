@@ -3991,6 +3991,44 @@ html[data-upkeep-active="true"] .wr-leaf[data-leaf="controls"] button[data-testi
   box-shadow: 0 0 6px var(--upkeep-priority-me, var(--upkeep-gold)) !important;
 }
 
+/* Reclaim vertical dead space left by Endstep's 3-row Auto-Pass leaf once compacted into 1 row */
+html[data-upkeep-active="true"][data-upkeep-leaf-compact-ap="true"] .wr-leaf[data-leaf="autopass"] {
+  top: var(--upkeep-leaf-ap-top) !important;
+  height: var(--upkeep-leaf-ap-h) !important;
+}
 
+html[data-upkeep-active="true"][data-upkeep-leaf-compact-ap="true"] .wr-leaf[data-leaf="autopass"] > div {
+  padding: 6px 8px !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
 
+html[data-upkeep-active="true"][data-upkeep-leaf-compact-ap="true"] .wr-leaf[data-leaf="autopass"] > div > div {
+  margin-top: 0 !important;
+}
 
+html[data-upkeep-active="true"][data-upkeep-leaf-compact-ap="true"] .wr-leaf[data-leaf="decision"] {
+  top: var(--upkeep-leaf-dec-top) !important;
+  height: var(--upkeep-leaf-dec-h) !important;
+}
+
+html[data-upkeep-active="true"][data-upkeep-leaf-compact-ap="true"][data-upkeep-leaf-compact-log="true"] .wr-leaf[data-leaf="logArea"] {
+  height: var(--upkeep-leaf-log-h) !important;
+}
+
+html[data-upkeep-active="true"][data-upkeep-leaf-compact-ap="true"] .wr-leaf-line[data-upkeep-leaf-line="dec-ap"] {
+  top: calc(var(--upkeep-leaf-ap-top) - 1px) !important;
+}
+
+html[data-upkeep-active="true"][data-upkeep-leaf-compact-ap="true"][data-upkeep-leaf-compact-log="true"] .wr-leaf-line[data-upkeep-leaf-line="log-dec"] {
+  top: calc(var(--upkeep-leaf-dec-top) - 1px) !important;
+}
+
+html[data-upkeep-active="true"][data-upkeep-leaf-compact-ap="true"] .wr-grip--row[data-upkeep-leaf-grip="dec-ap"] {
+  top: var(--upkeep-leaf-ap-top) !important;
+}
+
+html[data-upkeep-active="true"][data-upkeep-leaf-compact-ap="true"][data-upkeep-leaf-compact-log="true"] .wr-grip--row[data-upkeep-leaf-grip="log-dec"] {
+  top: var(--upkeep-leaf-dec-top) !important;
+}
