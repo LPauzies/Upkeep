@@ -4504,6 +4504,165 @@
     });
   }
 
+  function getEndstepHotkeyChord(actionId, fallbackChord) {
+    try {
+      const raw = window.localStorage.getItem('endstep:hotkeys:v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const custom = parsed && typeof parsed === 'object' ? parsed[actionId] : null;
+        if (custom && typeof custom.key === 'string' && custom.key.length > 0) {
+          return {
+            key: custom.key.length === 1 ? custom.key.toUpperCase() : custom.key,
+            shift: Boolean(custom.shift),
+            mod: Boolean(custom.mod),
+            alt: Boolean(custom.alt),
+          };
+        }
+      }
+    } catch (_) {}
+    return fallbackChord;
+  }
+
+  function formatEndstepChordLabel(chord) {
+    if (!chord || !chord.key) return '';
+    const isMac = /Mac|iP(hone|ad|od)/i.test(navigator.platform || '');
+    const parts = [];
+    if (chord.mod) parts.push(isMac ? '⌘' : 'Ctrl+');
+    if (chord.alt) parts.push(isMac ? '⌥' : 'Alt+');
+    if (chord.shift) parts.push('⇧');
+    parts.push(chord.key === ' ' ? 'SPACE' : chord.key.toUpperCase());
+    return parts.join('');
+  }
+
+  function dispatchEndstepHotkeyChord(chord) {
+    if (!chord || !chord.key) return;
+    const isMac = /Mac|iP(hone|ad|od)/i.test(navigator.platform || '');
+    const key = chord.key;
+    const code = /^[A-Z]$/i.test(key)
+      ? `Key${key.toUpperCase()}`
+      : /^[0-9]$/.test(key)
+        ? `Digit${key}`
+        : key === ' '
+          ? 'Space'
+          : key;
+    const evt = new KeyboardEvent('keydown', {
+      key,
+      code,
+      shiftKey: Boolean(chord.shift),
+      ctrlKey: Boolean(chord.mod && !isMac),
+      metaKey: Boolean(chord.mod && isMac),
+      altKey: Boolean(chord.alt),
+      bubbles: true,
+      cancelable: true,
+    });
+    (document.body || window).dispatchEvent(evt);
+  }
+
+  // Restore clickable "Clear attackers / Clear blocks" button during combat selection,
+  // which Endstep's new .pk-frame UI hides behind the Shift+A (callBackAttackers) hotkey.
+  function syncCombatDecisionActions() {
+    const surfaces = document.querySelectorAll('[data-zone="decision-surface"]');
+    surfaces.forEach((surface) => {
+      const existingBar = surface.querySelector(':scope > .upkeep-combat-actions');
+      const state = surface.getAttribute('data-state') || '';
+      const isActiveSurface =
+        state !== 'idle' &&
+        state !== 'waiting' &&
+        surface.getAttribute('aria-hidden') !== 'true' &&
+        surface.getAttribute('role') !== 'status' &&
+        isElementShown(surface);
+
+      if (!isActiveSurface || !surface.classList.contains('pk-frame')) {
+        existingBar?.remove();
+        return;
+      }
+
+      const tallyEl = surface.querySelector('[data-testid="combat-tally"]');
+      const alphaBtn = surface.querySelector('button.pk-key[data-tone="combat"]');
+      const headingText = (
+        (surface.querySelector('.pk-frame-head, .pk-head, .wr-ds-title, .at-card-title')?.textContent || '') +
+        ' ' +
+        (tallyEl?.textContent || '')
+      ).replace(/\s+/g, ' ').trim();
+      const isCombatDecision =
+        state === 'board' &&
+        (Boolean(tallyEl) ||
+          Boolean(alphaBtn) ||
+          /\b(declare\s+(attackers?|blockers?)|your\s+(attack|blocks?)|attacking|blocking)\b/i.test(headingText));
+
+      if (!isCombatDecision) {
+        existingBar?.remove();
+        return;
+      }
+
+      const isBlockers = /\b(declare\s+blockers?|your\s+blocks?|blocking)\b/i.test(headingText);
+      const tallyCountMatch = (tallyEl?.textContent || '').match(/\d+/);
+      const tallyCount = tallyCountMatch ? parseInt(tallyCountMatch[0], 10) : 0;
+      const boardMarkedCount = document.querySelectorAll(isBlockers ? '.frame-blocker' : '.frame-attacker').length;
+      const selectedCount = Math.max(tallyCount, boardMarkedCount);
+
+      // Avoid duplicating if Endstep ever renders a native Clear / Unselect button itself
+      const hasNativeClear = Array.from(surface.querySelectorAll('button')).some((b) => {
+        if (b.closest('.upkeep-combat-actions')) return false;
+        return /\b(clear|call\s*back|unselect|reset)\b/i.test((b.textContent || '').trim());
+      });
+
+      if (selectedCount <= 0 || hasNativeClear) {
+        existingBar?.remove();
+        return;
+      }
+
+      const chord = getEndstepHotkeyChord('callBackAttackers', { key: 'A', shift: true });
+      const labelText = isBlockers ? 'Clear blocks' : 'Clear attackers';
+      const kcapText = formatEndstepChordLabel(chord);
+
+      let bar = existingBar;
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.className = 'upkeep-combat-actions';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'upkeep-combat-clear-btn';
+
+        const lbl = document.createElement('span');
+        lbl.className = 'upkeep-combat-clear-label';
+        btn.appendChild(lbl);
+
+        const kcap = document.createElement('span');
+        kcap.setAttribute('data-testid', 'kcap');
+        btn.appendChild(kcap);
+
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          btn.blur();
+          const liveChord = getEndstepHotkeyChord('callBackAttackers', { key: 'A', shift: true });
+          dispatchEndstepHotkeyChord(liveChord);
+        });
+
+        bar.appendChild(btn);
+        surface.appendChild(bar);
+      }
+
+      const btn = bar.querySelector('.upkeep-combat-clear-btn');
+      const lbl = bar.querySelector('.upkeep-combat-clear-label');
+      const kcap = bar.querySelector('[data-testid="kcap"]');
+      if (lbl && lbl.textContent !== labelText) lbl.textContent = labelText;
+      if (kcap && kcap.textContent !== kcapText) kcap.textContent = kcapText;
+      if (btn) {
+        const tip = isBlockers
+          ? `Clear all assigned blockers (${kcapText})`
+          : `Clear all selected attackers (${kcapText})`;
+        if (btn.title !== tip) btn.title = tip;
+      }
+      // Keep the action bar cleanly at the bottom of .pk-frame after React updates
+      if (bar.parentElement === surface && surface.lastElementChild !== bar) {
+        surface.appendChild(bar);
+      }
+    });
+  }
+
   // ==========================================================================
   // PLAYER TARGETING HIGHLIGHT (LOTLETH GIANT / SPELLS / TRIGGERS)
   // ==========================================================================
@@ -4804,6 +4963,7 @@
     document.getElementById('upkeep-card-zoom')?.remove();
     document.getElementById('upkeep-tooltip')?.remove();
     document.getElementById('upkeep-priority-hud')?.remove();
+    document.querySelectorAll('.upkeep-combat-actions').forEach((n) => n.remove());
     resetAllLifeFeedback();
     document.querySelectorAll('[data-upkeep-hidden-toast]').forEach((n) => {
       delete n.dataset.upkeepHiddenToast;
@@ -4927,6 +5087,7 @@
     syncPriorityHighlight();
     syncLeftRailEdge();
     enhanceDecisionTargetBar();
+    syncCombatDecisionActions();
     syncLogDockGeometry();
     syncStackPanel();
     hideRightRailNotifications();
@@ -4982,7 +5143,7 @@
       for (const m of mutations) {
         if (
           m.target instanceof Element &&
-          m.target.closest('#upkeep-graveyards-dock, #upkeep-card-zoom, #upkeep-phase-timeline, #upkeep-tooltip, #upkeep-priority-hud, .upkeep-life-delta')
+          m.target.closest('#upkeep-graveyards-dock, #upkeep-card-zoom, #upkeep-phase-timeline, #upkeep-tooltip, #upkeep-priority-hud, .upkeep-life-delta, .upkeep-combat-actions')
         ) {
           continue;
         }

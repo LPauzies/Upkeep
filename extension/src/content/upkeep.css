@@ -1287,8 +1287,8 @@ html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-actions {
 }
 
 html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-actions button,
-html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] :is(.pk-body, .pk-frame-foot, .pk-footer) button:not([disabled]):not([aria-label*="close" i]),
-html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] button.pk-primary:not([disabled]) {
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] :is(.pk-body, .pk-frame-foot, .pk-footer) button:not([disabled]):not([aria-disabled="true"]):not([aria-label*="close" i]):not(.pk-row-hit):not(.pk-row-minus),
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] button.pk-primary:not([disabled]):not([aria-disabled="true"]) {
   background: var(--upkeep-btn-bg) !important;
   background-image: none !important;
   border: 1px solid rgba(201, 164, 92, 0.55) !important;
@@ -1313,16 +1313,186 @@ html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] button.p
   pointer-events: auto !important;
 }
 
+/* Endstep .pk-row uses a full-bleed absolute hit button (.pk-row-hit) behind/over sibling label spans:
+ * NEVER paint an opaque background on .pk-row-hit or it blanks out Keep/Mulligan/Mode labels! */
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] button.pk-row-hit,
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] button.pk-row-hit:hover,
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] button.pk-row-hit:active {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  border-radius: 0 !important;
+}
+
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row {
+  background: var(--upkeep-btn-bg) !important;
+  background-image: none !important;
+  border: 1px solid rgba(201, 164, 92, 0.48) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  padding: 8px 10px !important;
+  min-height: 36px !important;
+  transition: background-color 0.12s ease, border-color 0.12s ease !important;
+}
+
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row:not([data-at-cap]):has(> .pk-row-hit:hover) {
+  background: var(--upkeep-btn-bg-hover) !important;
+  border-color: var(--upkeep-gold) !important;
+}
+
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row[data-emphasis="primary"] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--upkeep-gold) 24%, var(--upkeep-btn-bg)) 0%, var(--upkeep-btn-bg) 100%) !important;
+  border-color: var(--upkeep-gold) !important;
+  color: #ffffff !important;
+}
+
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row[data-emphasis="primary"]:not([data-at-cap]):has(> .pk-row-hit:hover) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--upkeep-gold) 34%, var(--upkeep-btn-bg-hover)) 0%, var(--upkeep-btn-bg-hover) 100%) !important;
+  border-color: var(--upkeep-gold) !important;
+}
+
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row[data-emphasis="ceremony"] {
+  background: color-mix(in srgb, var(--upkeep-undo-button, #e5484d) 20%, var(--upkeep-btn-bg)) !important;
+  border-color: color-mix(in srgb, var(--upkeep-undo-button, #e5484d) 70%, transparent) !important;
+}
+
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row[data-emphasis="ceremony"]:not([data-at-cap]):has(> .pk-row-hit:hover) {
+  background: color-mix(in srgb, var(--upkeep-undo-button, #e5484d) 32%, var(--upkeep-btn-bg-hover)) !important;
+  border-color: var(--upkeep-undo-button, #e5484d) !important;
+}
+
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row[data-emphasis="quiet"]:not([data-picked]) {
+  background: var(--upkeep-bg-elevated) !important;
+  border-color: var(--upkeep-border) !important;
+}
+
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row[data-emphasis="quiet"]:not([data-picked]):not([data-at-cap]):has(> .pk-row-hit:hover) {
+  background: var(--upkeep-btn-bg-hover) !important;
+  border-color: rgba(201, 164, 92, 0.65) !important;
+}
+
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row[data-picked] {
+  background: rgba(201, 164, 92, 0.24) !important;
+  border-color: var(--upkeep-gold) !important;
+  box-shadow: inset 3px 0 0 var(--upkeep-gold) !important;
+}
+
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row .pk-row-label,
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row[data-emphasis="primary"] .pk-row-label,
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row[data-picked] .pk-row-label {
+  color: #ffffff !important;
+  font-family: var(--upkeep-font-sans) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+}
+
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row .pk-row-detail,
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row[data-emphasis="primary"] .pk-row-detail,
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row[data-picked] .pk-row-detail {
+  color: var(--upkeep-text-message) !important;
+  font-family: var(--upkeep-font-sans) !important;
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+}
+
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row [data-testid="kcap"] {
+  color: #e6dcc4 !important;
+  background: rgba(0, 0, 0, 0.38) !important;
+  border: 1px solid rgba(201, 164, 92, 0.42) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row button.pk-row-minus {
+  background: rgba(201, 164, 92, 0.16) !important;
+  border: 1px solid rgba(201, 164, 92, 0.48) !important;
+  color: #ffffff !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] button.pk-key[data-tone="combat"] {
+  width: 100% !important;
+  background: color-mix(in srgb, #e5484d 18%, var(--upkeep-btn-bg)) !important;
+  border-color: color-mix(in srgb, #e5484d 62%, rgba(201, 164, 92, 0.55)) !important;
+  color: #ffffff !important;
+}
+
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] button.pk-key[data-tone="combat"]:hover {
+  background: color-mix(in srgb, #e5484d 30%, var(--upkeep-btn-bg-hover)) !important;
+  border-color: #ef6b6b !important;
+}
+
 html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] button.pk-pass:not([disabled]) {
   background: linear-gradient(180deg, color-mix(in srgb, var(--upkeep-gold) 24%, var(--upkeep-btn-bg)) 0%, var(--upkeep-btn-bg) 100%) !important;
   border-color: var(--upkeep-gold) !important;
 }
 
 html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-actions button:hover,
-html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] :is(.pk-body, .pk-frame-foot, .pk-footer) button:not([disabled]):not([aria-label*="close" i]):hover,
-html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] button.pk-primary:not([disabled]):hover {
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] :is(.pk-body, .pk-frame-foot, .pk-footer) button:not([disabled]):not([aria-disabled="true"]):not([aria-label*="close" i]):not(.pk-row-hit):not(.pk-row-minus):hover,
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] button.pk-primary:not([disabled]):not([aria-disabled="true"]):hover {
   background: var(--upkeep-btn-bg-hover) !important;
   border-color: var(--upkeep-gold) !important;
+}
+
+/* Restored clickable combat utility bar (e.g. Clear attackers / Clear blocks [⇧A]) */
+html[data-upkeep-active="true"] .upkeep-combat-actions {
+  display: flex !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  width: 100% !important;
+  margin-top: 2px !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-upkeep-active="true"] .upkeep-combat-actions .upkeep-combat-clear-btn {
+  flex: 1 1 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-height: 30px !important;
+  padding: 5px 10px !important;
+  background: color-mix(in srgb, var(--upkeep-undo-button, #e5484d) 14%, var(--upkeep-bg-elevated)) !important;
+  border: 1px solid color-mix(in srgb, var(--upkeep-undo-button, #e5484d) 58%, transparent) !important;
+  border-radius: 0 !important;
+  color: #f4f6fa !important;
+  font-family: var(--upkeep-font-sans) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  transition: background-color 0.12s ease, border-color 0.12s ease !important;
+}
+
+html[data-upkeep-active="true"] .upkeep-combat-actions .upkeep-combat-clear-btn:hover {
+  background: color-mix(in srgb, var(--upkeep-undo-button, #e5484d) 28%, var(--upkeep-bg-elevated)) !important;
+  border-color: var(--upkeep-undo-button, #e5484d) !important;
+  color: #ffffff !important;
+}
+
+html[data-upkeep-active="true"] .upkeep-combat-actions .upkeep-combat-clear-btn [data-testid="kcap"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 1px 5px !important;
+  font-family: var(--upkeep-font-mono) !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0.02em !important;
+  color: #f0d7d8 !important;
+  background: rgba(0, 0, 0, 0.35) !important;
+  border: 1px solid color-mix(in srgb, var(--upkeep-undo-button, #e5484d) 55%, transparent) !important;
+  border-radius: 0 !important;
 }
 
 /* Undo button (distinct crimson red by default, customizable via --upkeep-undo-button) */
@@ -3539,10 +3709,10 @@ html[data-upkeep-active="true"][data-upkeep-priority-hl="half-panel"][data-upkee
   box-shadow: inset 0 0 18px color-mix(in srgb, var(--upkeep-priority-frame-color) 35%, transparent) !important;
 }
 
-/* The body has an opaque background, so the glow is repeated on it to stay visible. */
-html[data-upkeep-active="true"][data-upkeep-priority-hl="panel"][data-upkeep-my-action="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([data-upkeep-waiting="true"]) :is(.wr-ds-body, .pk-frame-body, .pk-body),
-html[data-upkeep-active="true"][data-upkeep-priority-hl="panel-board"][data-upkeep-my-action="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([data-upkeep-waiting="true"]) :is(.wr-ds-body, .pk-frame-body, .pk-body),
-html[data-upkeep-active="true"][data-upkeep-priority-hl="half-panel"][data-upkeep-my-action="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([data-upkeep-waiting="true"]) :is(.wr-ds-body, .pk-frame-body, .pk-body) {
+/* Legacy .wr-ds-body has an opaque background, so the glow is repeated on it (never on transparent .pk-frame-body / .pk-body). */
+html[data-upkeep-active="true"][data-upkeep-priority-hl="panel"][data-upkeep-my-action="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([data-upkeep-waiting="true"]) .wr-ds-body,
+html[data-upkeep-active="true"][data-upkeep-priority-hl="panel-board"][data-upkeep-my-action="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([data-upkeep-waiting="true"]) .wr-ds-body,
+html[data-upkeep-active="true"][data-upkeep-priority-hl="half-panel"][data-upkeep-my-action="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([data-upkeep-waiting="true"]) .wr-ds-body {
   box-shadow: inset 0 0 18px color-mix(in srgb, var(--upkeep-priority-frame-color) 22%, transparent) !important;
 }
 
