@@ -944,8 +944,8 @@ function BoardViewport({
           )}
         </div>
 
-        {/* Midline: 13-Step Horizontal Phase Bar (Upkeep) OR thin hairline (New Endstep) */}
-        {isUpkeep && config.showMidlineTimeline ? (
+        {/* Midline: 13-Step Horizontal Phase Bar (Upkeep midline) OR thin hairline */}
+        {isUpkeep && config.showMidlineTimeline && config.timelinePosition !== 'above-hand' ? (
           <div className="relative z-10 bg-[#0B0F17] border-y border-white/12 px-1.5 py-1 grid grid-cols-13 gap-[3px]">
             {PHASE_STEPS.map((step) => {
               const isCurrent = activePhaseId === step.id;
@@ -1048,6 +1048,65 @@ function BoardViewport({
             </>
           )}
         </div>
+
+        {/* Above-Hand Horizontal Phase Bar (reserved cleanly between own battlefield and hand) */}
+        {isUpkeep && config.showMidlineTimeline && config.timelinePosition === 'above-hand' && (
+          <div className="relative z-10 shrink-0 bg-[#0B0F17] border-t border-white/12 px-1.5 py-1 grid grid-cols-13 gap-[3px]">
+            {PHASE_STEPS.map((step) => {
+              const isCurrent = activePhaseId === step.id;
+              const stops = phaseStops[step.id] ?? { my: false, opp: false };
+              return (
+                <div
+                  key={step.id}
+                  onClick={() => onSelectPhase(step.id)}
+                  className={`relative flex flex-col justify-between h-[26px] border text-center transition-colors cursor-pointer ${
+                    isCurrent
+                      ? 'bg-[#1D2434] border-[#C9A45C]'
+                      : 'bg-[#131823] border-white/10 hover:border-white/25'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    aria-label={`Stop adversaire ${step.short}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleStop(step.id, 'opp');
+                    }}
+                    className="w-full h-[3px] cursor-pointer"
+                    style={{
+                      backgroundColor: stops.opp ? config.colors.phaseStopOpp : 'transparent',
+                    }}
+                  />
+                  <span
+                    className={`text-[7.5px] font-mono-tabular font-bold tracking-tight leading-none ${
+                      isCurrent ? 'text-[#F6E2B3]' : 'text-[#9CA3B2]'
+                    }`}
+                  >
+                    {step.short}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Mon stop ${step.short}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleStop(step.id, 'my');
+                    }}
+                    className="w-full h-[3px] cursor-pointer"
+                    style={{
+                      backgroundColor: stops.my ? config.colors.phaseStopMine : 'transparent',
+                    }}
+                  />
+                  {isCurrent && (
+                    <span
+                      className="pointer-events-none absolute -top-[4px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-r-[4px] border-t-[4px] border-l-transparent border-r-transparent"
+                      style={{ borderTopColor: config.colors.phaseCurrent }}
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
 
         {/* Floating "The Stack" Window + Targeting Arrow */}
         {showStack && !showOpeningEmpty && (

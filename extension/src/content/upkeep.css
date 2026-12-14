@@ -2779,7 +2779,7 @@ html[data-upkeep-active="true"][data-upkeep-timeline="true"]:not([data-upkeep-ti
   flex-shrink: 0 !important;
 }
 
-/* Reserve exact 46px strip directly above the hand dock when Phase Timeline is placed above hand (#28) */
+/* Reserve exact 46px strip directly above the hand dock when Phase Timeline is placed above hand (#28, #32) */
 html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-timeline-pos="above-hand"] .wr-main-col > [data-hand-resize-handle],
 html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-timeline-pos="above-hand"] .wr-main-col > .zone-hand {
   margin-top: 46px !important;
@@ -2787,6 +2787,20 @@ html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-timelin
 
 html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-timeline-pos="above-hand"] .wr-main-col > [data-hand-resize-handle] + .zone-hand {
   margin-top: 0 !important;
+}
+
+/* New Endstep Leaf-Tree layout: board and hand are separate absolute leaves (.wr-leaf[data-leaf="board"] + [data-leaf="hand"]).
+ * Adding border-box padding-bottom on the board leaf shrinks .wr-main-col cleanly above the timeline strip without
+ * fighting Endstep's inline leaf height or covering bottom-row battlefield cards (#32). */
+html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-timeline-pos="above-hand"] .wr-leaf[data-leaf="board"] {
+  box-sizing: border-box !important;
+  padding-bottom: 46px !important;
+  background-color: var(--upkeep-bg-void) !important;
+}
+
+html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-timeline-pos="above-hand"] .wr-leaf[data-leaf="board"] > .wr-main-col {
+  height: 100% !important;
+  min-height: 0 !important;
 }
 
 /* Compact Turn & Priority Card at Top of Right Rail (legacy aside.wr-rail-right + new .wr-leaf[data-leaf="phase"]) */
@@ -3414,6 +3428,10 @@ html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-timelin
 
 html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-timeline-pos="above-hand"][data-upkeep-compact-h="true"] .wr-main-col > [data-hand-resize-handle] + .zone-hand {
   margin-top: 0 !important;
+}
+
+html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-timeline-pos="above-hand"][data-upkeep-compact-h="true"] .wr-leaf[data-leaf="board"] {
+  padding-bottom: 40px !important;
 }
 
 html[data-upkeep-active="true"][data-upkeep-timeline="true"][data-upkeep-compact-h="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-phase-bar--vertical .wr-pb-rail {

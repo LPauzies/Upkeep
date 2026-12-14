@@ -4168,17 +4168,20 @@
     const tlHeight = root.dataset.upkeepCompactH === 'true' ? 40 : 46;
 
     if (pos === 'above-hand') {
+      const boardLeaf = document.querySelector('.wr-leaf[data-leaf="board"]');
       const handAnchor = document.querySelector(
         '.wr-main-col > [data-hand-resize-handle], .wr-main-col > .zone-hand, .wr-leaf[data-leaf="hand"], [data-zone="hand"]'
       );
-      if (mainCol && handAnchor) {
+      if (mainCol && (boardLeaf || handAnchor)) {
         root.dataset.upkeepTimeline = 'true';
         root.dataset.upkeepTimelinePos = 'above-hand';
-        const colRect = mainCol.getBoundingClientRect();
-        const anchorRect = handAnchor.getBoundingClientRect();
-        if (colRect.width > 120 && anchorRect.top > 0) {
+        const colRect = (boardLeaf || mainCol).getBoundingClientRect();
+        // In Leaf-Tree mode, .wr-leaf[data-leaf="board"] reserves tlHeight via border-box padding-bottom,
+        // so anchoring at boardLeaf.bottom - tlHeight locks the bar flush inside that reserved strip (#32).
+        const bottomEdge = boardLeaf ? colRect.bottom : handAnchor.getBoundingClientRect().top;
+        if (colRect.width > 120 && bottomEdge > 0) {
           setRootPropIfChanged(root, '--upkeep-tl-left', `${Math.round(colRect.left)}px`);
-          setRootPropIfChanged(root, '--upkeep-tl-top', `${Math.max(0, Math.round(anchorRect.top - tlHeight))}px`);
+          setRootPropIfChanged(root, '--upkeep-tl-top', `${Math.max(0, Math.round(bottomEdge - tlHeight))}px`);
           setRootPropIfChanged(root, '--upkeep-tl-width', `${Math.round(colRect.width)}px`);
         }
         return;
