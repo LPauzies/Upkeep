@@ -560,6 +560,7 @@ export function ConfigView({ config, onChange }: ConfigViewProps) {
                     ['highContrastHud', 'High-legibility Player Plates'],
                     ['enableHoverZoom', 'Card hover zoom in Graveyards'],
                     ['hidePermanentAbilityGlow', 'Hide permanent ability glow'],
+                    ['reduceUiGlow', 'Reduce ambient UI glow'],
                   ] as const
                 ).map(([key, label]) => (
                   <label

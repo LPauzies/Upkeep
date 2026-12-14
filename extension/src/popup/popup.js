@@ -140,6 +140,7 @@
     battlefieldStyle: 'solid',
     battlefieldTexture: true,
     hidePermanentAbilityGlow: false,
+    reduceUiGlow: true,
     graveyardLayout: 'stacked',
     slimRightRail: false,
     graveyardAutoScroll: false,
@@ -624,7 +625,7 @@
       `logsLeft=${Boolean(current.autoOpenLogsLeft)}`,
       `stackAnchor=${Boolean(current.anchorStackTopLeft)}`,
       `persistWin=${Boolean(current.windowPersistence?.enabled)}`,
-      `bf=${current.battlefieldStyle || 'solid'}${current.battlefieldTexture ? '+tex' : ''}${current.hidePermanentAbilityGlow ? '+noglow' : ''}`,
+      `bf=${current.battlefieldStyle || 'solid'}${current.battlefieldTexture ? '+tex' : ''}${current.hidePermanentAbilityGlow ? '+noglow' : ''}${current.reduceUiGlow !== false ? '+calm' : ''}`,
       `gy=${current.graveyardLayout}${current.graveyardGroupDuplicates ? '+grp' : '+exact'}${current.graveyardAutoScroll ? '+scroll' : ''}${current.slimRightRail ? '+slim' : ''}`,
       `mtgoTurns=${Boolean(current.perPlayerTurnCounter)}`,
       `prio=${current.priorityHighlight || 'panel'}${current.priorityPhaseBar ? '+bar' : ''}${current.floatingPriorityHud ? '+hud' : ''}`,
@@ -1151,6 +1152,7 @@
         battlefieldStyle: saved.battlefieldStyle === 'gradient' ? 'gradient' : 'solid',
         battlefieldTexture: saved.battlefieldTexture !== false,
         hidePermanentAbilityGlow: Boolean(saved.hidePermanentAbilityGlow),
+        reduceUiGlow: saved.reduceUiGlow !== false,
         graveyardLayout: ['stacked', 'compact2', 'grid'].includes(saved.graveyardLayout)
           ? saved.graveyardLayout
           : 'stacked',
@@ -1197,6 +1199,7 @@
     bindCheck('toggle-zoom', 'enableHoverZoom');
     bindCheck('toggle-bf-texture', 'battlefieldTexture');
     bindCheck('toggle-hide-perm-glow', 'hidePermanentAbilityGlow');
+    bindCheck('toggle-reduce-ui-glow', 'reduceUiGlow');
     bindCheck('toggle-gy-group', 'graveyardGroupDuplicates');
     bindCheck('toggle-gy-autoscroll', 'graveyardAutoScroll');
     bindCheck('toggle-slim-rail', 'slimRightRail');

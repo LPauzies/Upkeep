@@ -66,6 +66,7 @@ export function generateContentJs(config: UpkeepConfig): string {
       battlefieldStyle: config.battlefieldStyle,
       battlefieldTexture: config.battlefieldTexture,
       hidePermanentAbilityGlow: config.hidePermanentAbilityGlow,
+      reduceUiGlow: config.reduceUiGlow,
       graveyardLayout: config.graveyardLayout,
       slimRightRail: config.slimRightRail,
       graveyardAutoScroll: config.graveyardAutoScroll,

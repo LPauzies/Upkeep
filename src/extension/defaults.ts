@@ -234,6 +234,7 @@ export const DEFAULT_UPKEEP_CONFIG: UpkeepConfig = {
   battlefieldStyle: 'solid',
   battlefieldTexture: true,
   hidePermanentAbilityGlow: false,
+  reduceUiGlow: true,
   graveyardLayout: 'stacked',
   slimRightRail: false,
   graveyardAutoScroll: false,

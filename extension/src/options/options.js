@@ -165,6 +165,11 @@
     { id: true, label: 'Hide Yellow Glow' },
   ];
 
+  const UI_GLOW_OPTIONS = [
+    { id: true, label: 'Reduced (Calm)' },
+    { id: false, label: 'Default (Endstep)' },
+  ];
+
   const COLOR_GROUPS = [
     {
       title: 'Battlefield (Turn-Aware)',
@@ -227,6 +232,7 @@
     battlefieldStyle: 'solid',
     battlefieldTexture: true,
     hidePermanentAbilityGlow: false,
+    reduceUiGlow: true,
     timelinePosition: 'midline',
     graveyardLayout: 'stacked',
     graveyardGroupDuplicates: false,
@@ -247,6 +253,7 @@
   const turnCounterButtonRefs = new Map();
   const timelinePosButtonRefs = new Map();
   const permGlowButtonRefs = new Map();
+  const uiGlowButtonRefs = new Map();
   const wpEnabledButtonRefs = new Map();
   const wpScopeButtonRefs = new Map();
   let statusTimer = null;
@@ -641,6 +648,39 @@
     });
 
     syncPermGlowButtons();
+  }
+
+  function syncUiGlowButtons() {
+    const reduced = current.reduceUiGlow !== false;
+    uiGlowButtonRefs.forEach((btn, val) => {
+      const active = reduced === val;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+  }
+
+  function renderUiGlowBar() {
+    const bar = document.getElementById('ui-glow-bar');
+    if (!bar) return;
+    while (bar.firstChild) bar.removeChild(bar.firstChild);
+    uiGlowButtonRefs.clear();
+
+    UI_GLOW_OPTIONS.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'style-btn';
+      btn.setAttribute('role', 'radio');
+      btn.textContent = opt.label;
+      btn.addEventListener('click', () => {
+        current.reduceUiGlow = opt.id;
+        syncUiGlowButtons();
+        persist(opt.id ? 'Ambient orange UI glow reduced.' : 'Default ambient UI glow restored.');
+      });
+      bar.appendChild(btn);
+      uiGlowButtonRefs.set(opt.id, btn);
+    });
+
+    syncUiGlowButtons();
   }
 
   function renderColorGroups() {
@@ -1173,6 +1213,7 @@
         battlefieldStyle: saved.battlefieldStyle === 'gradient' ? 'gradient' : 'solid',
         battlefieldTexture: saved.battlefieldTexture !== false,
         hidePermanentAbilityGlow: Boolean(saved.hidePermanentAbilityGlow),
+        reduceUiGlow: saved.reduceUiGlow !== false,
         timelinePosition: saved.timelinePosition === 'above-hand' ? 'above-hand' : 'midline',
         graveyardLayout: ['stacked', 'compact2', 'grid'].includes(saved.graveyardLayout)
           ? saved.graveyardLayout
@@ -1197,6 +1238,7 @@
     renderTurnCounterBar();
     renderTimelinePosBar();
     renderPermGlowBar();
+    renderUiGlowBar();
 
     renderPresets();
     renderBattlefieldStyles();

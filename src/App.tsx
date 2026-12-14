@@ -76,6 +76,7 @@ function loadInitialConfig(): UpkeepConfig {
       battlefieldStyle: parsed.battlefieldStyle === 'gradient' ? 'gradient' : 'solid',
       battlefieldTexture: parsed.battlefieldTexture !== false,
       hidePermanentAbilityGlow: Boolean(parsed.hidePermanentAbilityGlow),
+      reduceUiGlow: parsed.reduceUiGlow !== false,
       graveyardLayout: ['stacked', 'compact2', 'grid'].includes(parsed.graveyardLayout)
         ? parsed.graveyardLayout
         : 'stacked',

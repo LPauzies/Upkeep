@@ -177,6 +177,7 @@
     battlefieldStyle: 'solid',
     battlefieldTexture: true,
     hidePermanentAbilityGlow: false, // Remove yellow glow on battlefield permanents with activated abilities (#27)
+    reduceUiGlow: true, // Reduce/remove ambient orange UI glow on phase timeline, hand rim, and player plates (#33)
     graveyardLayout: 'stacked', // 'stacked' | 'compact2' | 'grid'
     slimRightRail: false, // right rail keeps only turn owner, turn and storm; fullscreen moves to the left rail
     graveyardAutoScroll: false, // follow new graveyard cards when the list is already at the bottom
@@ -789,6 +790,7 @@
       battlefieldStyle: saved.battlefieldStyle === 'gradient' ? 'gradient' : 'solid',
       battlefieldTexture: saved.battlefieldTexture !== false,
       hidePermanentAbilityGlow: Boolean(saved.hidePermanentAbilityGlow),
+      reduceUiGlow: saved.reduceUiGlow !== false,
       graveyardLayout: GRAVEYARD_LAYOUTS.includes(saved.graveyardLayout) ? saved.graveyardLayout : 'stacked',
       slimRightRail: saved.slimRightRail === true,
       graveyardAutoScroll: saved.graveyardAutoScroll === true,
@@ -4890,6 +4892,7 @@
     root.dataset.upkeepBfStyle = config.battlefieldStyle === 'gradient' ? 'gradient' : 'solid';
     root.dataset.upkeepBfTexture = config.battlefieldTexture !== false ? 'true' : 'false';
     root.dataset.upkeepHidePermGlow = active && config.hidePermanentAbilityGlow ? 'true' : 'false';
+    root.dataset.upkeepReduceGlow = active && config.reduceUiGlow !== false ? 'true' : 'false';
     root.dataset.upkeepMtgoTurns = active && config.perPlayerTurnCounter !== false ? 'true' : 'false';
     root.dataset.upkeepPriorityBar = active && config.priorityPhaseBar ? 'true' : 'false';
     root.style.setProperty('--upkeep-gy-width', `${config.graveyardWidth || 268}px`);
@@ -4929,6 +4932,7 @@
     delete root.dataset.upkeepBfStyle;
     delete root.dataset.upkeepBfTexture;
     delete root.dataset.upkeepHidePermGlow;
+    delete root.dataset.upkeepReduceGlow;
     delete root.dataset.upkeepCompactLeft;
     delete root.dataset.upkeepCompactRight;
     delete root.dataset.upkeepCompactH;

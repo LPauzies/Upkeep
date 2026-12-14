@@ -95,6 +95,7 @@ export interface UpkeepConfig {
   battlefieldStyle: BattlefieldStyle;
   battlefieldTexture: boolean;
   hidePermanentAbilityGlow: boolean;
+  reduceUiGlow: boolean;
   graveyardLayout: GraveyardLayout;
   slimRightRail: boolean;
   graveyardAutoScroll: boolean;
