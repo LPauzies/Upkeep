@@ -104,6 +104,8 @@ export interface UpkeepConfig {
   priorityPhaseBar: boolean;
   floatingPriorityHud: boolean;
   perPlayerTurnCounter: boolean;
+  textOnlyLogReveals: boolean;
+  swapGraveyardAndLog: boolean;
   colors: UpkeepColors;
   windowPersistence: WindowPersistenceConfig;
   shortcuts: UpkeepShortcuts;

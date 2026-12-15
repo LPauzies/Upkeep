@@ -2751,6 +2751,11 @@ html[data-upkeep-active="true"][data-upkeep-hide-toasts="true"] [data-upkeep-hid
   display: none;
 }
 
+#upkeep-card-zoom[data-side="left"] {
+  right: auto !important;
+  left: calc(var(--upkeep-left-rail-right, 278px) + 10px) !important;
+}
+
 #upkeep-card-zoom[data-visible="true"] {
   display: block;
 }
@@ -4203,7 +4208,7 @@ html[data-upkeep-active="true"][data-upkeep-leaf-compact-ap="true"] .wr-leaf[dat
   height: var(--upkeep-leaf-dec-h) !important;
 }
 
-html[data-upkeep-active="true"][data-upkeep-leaf-compact-ap="true"][data-upkeep-leaf-compact-log="true"] .wr-leaf[data-leaf="logArea"] {
+html[data-upkeep-active="true"][data-upkeep-leaf-compact-ap="true"][data-upkeep-leaf-compact-log="true"]:not([data-upkeep-swap-gy-log="true"]) .wr-leaf[data-leaf="logArea"] {
   height: var(--upkeep-leaf-log-h) !important;
 }
 
@@ -4383,3 +4388,112 @@ html[data-upkeep-active="true"][data-upkeep-reduce-glow="true"][data-upkeep-prio
 html[data-upkeep-active="true"][data-upkeep-reduce-glow="true"][data-upkeep-priority-hl="half-panel"][data-upkeep-my-action="true"] :is(aside.wr-rail-left, .wr-leaf[data-leaf="decision"]) [data-zone="decision-surface"]:not([role="status"]):not([data-state="waiting"]):not([data-state="idle"]):not([data-upkeep-waiting="true"]) .wr-ds-body {
   box-shadow: none !important;
 }
+
+/* ============================================================================
+ * 17. FORCE REVEALED CARDS IN GAME LOG TO TEXT ONLY (ISSUE #34)
+ *     Hides Endstep's miniature card-fan thumbnails on fresh reveal notices and
+ *     displays the complete list of revealed cards as clean, hoverable text.
+ * ============================================================================ */
+
+html[data-upkeep-active="true"][data-upkeep-log-text-reveals="true"] :is([data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"], [data-log-area]) [data-testid="notice-row"] [data-testid="notice-card-fan"] {
+  display: none !important;
+}
+
+html[data-upkeep-active="true"][data-upkeep-log-text-reveals="true"] :is([data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"], [data-log-area]) [data-testid="notice-row"].gl-notice-rich,
+html[data-upkeep-active="true"][data-upkeep-log-text-reveals="true"] :is([data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"], [data-log-area]) [data-testid="notice-row"][data-rich="true"] {
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  align-items: flex-start !important;
+}
+
+.upkeep-log-reveal-cards {
+  display: block;
+  margin-top: 1px;
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: var(--upkeep-text-secondary);
+  word-break: break-word;
+}
+
+.upkeep-log-reveal-card {
+  color: var(--upkeep-gold);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.upkeep-log-reveal-card:hover {
+  text-decoration: underline;
+  color: var(--upkeep-text-primary);
+}
+
+.upkeep-log-reveal-note {
+  color: var(--upkeep-text-muted);
+  font-style: italic;
+}
+
+/* ============================================================================
+ * 18. SWAP GRAVEYARD AND GAME LOG POSITION (ISSUE #35 — MTGO 1:1 LAYOUT)
+ *     Places Dual Graveyards in the left rail (between Opponent Plate and
+ *     Decision) and the Game Log in the right rail below Turn / Priority.
+ * ============================================================================ */
+
+html[data-upkeep-active="true"][data-upkeep-swap-gy-log="true"][data-upkeep-swap-ready="true"] .wr-leaf[data-leaf="logArea"] {
+  position: fixed !important;
+  inset: auto !important;
+  left: var(--upkeep-swap-log-left) !important;
+  top: var(--upkeep-swap-log-top) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--upkeep-swap-log-width) !important;
+  height: var(--upkeep-swap-log-height) !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  z-index: 20 !important;
+  border: 1px solid var(--upkeep-border-strong) !important;
+  box-sizing: border-box !important;
+}
+
+html[data-upkeep-active="true"][data-upkeep-swap-gy-log="true"][data-upkeep-swap-ready="true"] #upkeep-graveyards-dock[data-mode="docked"] {
+  position: fixed !important;
+  inset: auto !important;
+  left: var(--upkeep-swap-gy-left) !important;
+  top: var(--upkeep-swap-gy-top) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--upkeep-swap-gy-width) !important;
+  height: var(--upkeep-swap-gy-height) !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  z-index: 20 !important;
+  overflow: hidden !important;
+}
+
+html[data-upkeep-active="true"][data-upkeep-swap-gy-log="true"][data-upkeep-gy-squeezed="true"] #upkeep-graveyards-dock[data-mode="docked"] {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* If Horizontal Phase Timeline is off while swapped, split right rail cleanly between vertical phases and log */
+html[data-upkeep-active="true"][data-upkeep-timeline="false"][data-upkeep-swap-gy-log="true"] :is(aside.wr-rail-right, .wr-leaf[data-leaf="phase"]) .wr-phase-bar--vertical {
+  flex: 0 1 50% !important;
+  max-height: 50% !important;
+  overflow-y: auto !important;
+}
+
+/* Compact density adaptation when rails are narrow in swapped mode */
+html[data-upkeep-active="true"][data-upkeep-swap-gy-log="true"][data-upkeep-compact-left="true"] #upkeep-graveyards-dock[data-mode="docked"] {
+  gap: 4px !important;
+}
+
+html[data-upkeep-active="true"][data-upkeep-swap-gy-log="true"][data-upkeep-compact-right="true"] :is([data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"], [data-log-area]) .gl-row {
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+}
+

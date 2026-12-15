@@ -91,6 +91,8 @@ function loadInitialConfig(): UpkeepConfig {
       priorityPhaseBar: Boolean(parsed.priorityPhaseBar),
       floatingPriorityHud: Boolean(parsed.floatingPriorityHud),
       perPlayerTurnCounter: parsed.perPlayerTurnCounter !== false,
+      textOnlyLogReveals: Boolean(parsed.textOnlyLogReveals),
+      swapGraveyardAndLog: Boolean(parsed.swapGraveyardAndLog),
       colors: mergedColors,
       windowPersistence: mergeWindowPersistence(parsed.windowPersistence),
       shortcuts: { ...DEFAULT_UPKEEP_CONFIG.shortcuts, ...(parsed.shortcuts || {}) },

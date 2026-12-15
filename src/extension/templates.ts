@@ -75,6 +75,8 @@ export function generateContentJs(config: UpkeepConfig): string {
       priorityPhaseBar: config.priorityPhaseBar,
       floatingPriorityHud: config.floatingPriorityHud,
       perPlayerTurnCounter: config.perPlayerTurnCounter,
+      textOnlyLogReveals: config.textOnlyLogReveals,
+      swapGraveyardAndLog: config.swapGraveyardAndLog,
       colors: config.colors,
       logsWidth: config.logsWidth,
       graveyardWidth: config.graveyardWidth,

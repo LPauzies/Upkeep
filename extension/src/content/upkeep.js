@@ -188,6 +188,8 @@
     priorityPhaseBar: false, // Tint midline & right-rail turns/phases bar by who holds priority
     floatingPriorityHud: false, // Movable floating Priority & Timer HUD window
     perPlayerTurnCounter: true, // MTGO-style per-player turn count (P1 T1, P2 T1, P1 T2...)
+    textOnlyLogReveals: false, // Force revealed cards in the Game Log to display as text only (#34)
+    swapGraveyardAndLog: false, // Swap Dual Graveyards (left rail) and Game Log (right rail) (#35)
     colors: { ...COLOR_PRESETS.none },
     logsWidth: 278,
     graveyardWidth: 268,
@@ -381,11 +383,10 @@
       const r = legacyRail.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) return r;
     }
-    const leaves = Array.from(
-      document.querySelectorAll(
-        '.wr-leaf[data-leaf="plate:opponent"], .wr-leaf[data-leaf="decision"], .wr-leaf[data-leaf="plate:viewer"], .wr-leaf[data-leaf="autopass"], .wr-leaf[data-leaf="logArea"]'
-      )
-    );
+    const leafSelector = config.swapGraveyardAndLog
+      ? '.wr-leaf[data-leaf="plate:opponent"], .wr-leaf[data-leaf="decision"], .wr-leaf[data-leaf="plate:viewer"], .wr-leaf[data-leaf="autopass"]'
+      : '.wr-leaf[data-leaf="plate:opponent"], .wr-leaf[data-leaf="decision"], .wr-leaf[data-leaf="plate:viewer"], .wr-leaf[data-leaf="autopass"], .wr-leaf[data-leaf="logArea"]';
+    const leaves = Array.from(document.querySelectorAll(leafSelector));
     let left = Infinity;
     let top = Infinity;
     let right = -Infinity;
@@ -796,6 +797,8 @@
       graveyardAutoScroll: saved.graveyardAutoScroll === true,
       graveyardGroupDuplicates: Boolean(saved.graveyardGroupDuplicates),
       perPlayerTurnCounter: saved.perPlayerTurnCounter !== false,
+      textOnlyLogReveals: Boolean(saved.textOnlyLogReveals),
+      swapGraveyardAndLog: Boolean(saved.swapGraveyardAndLog),
       priorityHighlight: PRIORITY_HIGHLIGHT_MODES.includes(saved.priorityHighlight)
         ? saved.priorityHighlight
         : 'panel',
@@ -2043,7 +2046,7 @@
     return zoom;
   }
 
-  function showCardZoom(imageUrl, name) {
+  function showCardZoom(imageUrl, name, side) {
     if (!config.enableHoverZoom) return;
     const zoom = ensureCardZoomOverlay();
     const img = zoom.querySelector('img');
@@ -2051,6 +2054,7 @@
       img.src = imageUrl;
       img.alt = name;
     }
+    zoom.dataset.side = side === 'left' ? 'left' : 'right';
     zoom.dataset.visible = 'true';
   }
 
@@ -2218,6 +2222,14 @@
     const shouldShow = config.enabled && config.alwaysShowOpponentGraveyard && gyVisible;
     dock.dataset.hidden = shouldShow ? 'false' : 'true';
     dock.dataset.mode = gyDockMode;
+
+    if (shouldShow && gyDockMode === 'docked' && config.swapGraveyardAndLog) {
+      document.documentElement.dataset.upkeepGyDocked = 'true';
+      if (dock.parentElement !== document.body) {
+        document.body.appendChild(dock);
+      }
+      return;
+    }
 
     const rightRail = getRightRailContainer();
     if (shouldShow && gyDockMode === 'docked' && rightRail) {
@@ -2582,9 +2594,13 @@
           row.appendChild(qtyEl);
         }
 
-        row.addEventListener('mouseenter', () => showCardZoom(thumb.src, card.name));
+        row.addEventListener('mouseenter', () =>
+          showCardZoom(thumb.src, card.name, gyDockMode === 'docked' && config.swapGraveyardAndLog ? 'left' : 'right')
+        );
         row.addEventListener('mouseleave', hideCardZoom);
-        row.addEventListener('focus', () => showCardZoom(thumb.src, card.name));
+        row.addEventListener('focus', () =>
+          showCardZoom(thumb.src, card.name, gyDockMode === 'docked' && config.swapGraveyardAndLog ? 'left' : 'right')
+        );
         row.addEventListener('blur', hideCardZoom);
         row.addEventListener('click', (e) => {
           e.preventDefault();
@@ -3582,7 +3598,8 @@
       if (!leafStyleObserver) {
         leafStyleObserver = new MutationObserver(() => scheduleSync());
       }
-      [apLeaf, decLeaf, logLeaf].forEach((node) => {
+      const phaseLeaf = document.querySelector('.wr-leaf[data-leaf="phase"]');
+      [apLeaf, decLeaf, logLeaf, phaseLeaf].forEach((node) => {
         if (node && !observedLeafStyleNodes.has(node)) {
           observedLeafStyleNodes.add(node);
           leafStyleObserver.observe(node, { attributes: true, attributeFilter: ['style'] });
@@ -3718,12 +3735,336 @@
     }
   }
 
+  function clearSwappedGyLogState() {
+    const root = document.documentElement;
+    delete root.dataset.upkeepSwapReady;
+    delete root.dataset.upkeepGySqueezed;
+    [
+      '--upkeep-swap-gy-left',
+      '--upkeep-swap-gy-top',
+      '--upkeep-swap-gy-width',
+      '--upkeep-swap-gy-height',
+      '--upkeep-swap-log-left',
+      '--upkeep-swap-log-top',
+      '--upkeep-swap-log-width',
+      '--upkeep-swap-log-height',
+    ].forEach((prop) => root.style.removeProperty(prop));
+  }
+
+  function computeRightRailBodySlot() {
+    const rightRail = getRightRailContainer();
+    if (!rightRail) return null;
+    const rightRect = rightRail.getBoundingClientRect();
+    if (rightRect.width < 80 || rightRect.height < 80) return null;
+
+    let slotTop = Math.round(rightRect.top + 6);
+    let slotBottom = Math.round(rightRect.bottom - 6);
+
+    for (const child of Array.from(rightRail.children)) {
+      if (
+        child.id === 'upkeep-graveyards-dock' ||
+        child.hasAttribute('data-gamelog-panel') ||
+        child.getAttribute('data-leaf') === 'logArea'
+      ) {
+        continue;
+      }
+      const cr = child.getBoundingClientRect();
+      if (cr.width <= 0 || cr.height <= 0) continue;
+
+      const isPhaseBar = child.matches('.wr-phase-bar') || Boolean(child.querySelector('.wr-phase-bar'));
+      const isHold =
+        child.matches('button[data-testid="hold-priority-chip"]') ||
+        Boolean(child.querySelector('button[data-testid="hold-priority-chip"]'));
+      const isReveals =
+        child.matches('button[data-testid="reveals-button"]') ||
+        Boolean(child.querySelector('button[data-testid="reveals-button"]'));
+
+      if (isPhaseBar) {
+        if (cr.bottom < slotBottom - 40) {
+          slotTop = Math.max(slotTop, Math.round(cr.bottom + 6));
+        }
+      } else if (isHold) {
+        if (cr.top > slotTop + 40) {
+          slotBottom = Math.min(slotBottom, Math.round(cr.top - 6));
+        }
+      } else if (isReveals) {
+        if (cr.top < rightRect.top + rightRect.height * 0.5) {
+          slotTop = Math.max(slotTop, Math.round(cr.bottom + 6));
+        } else {
+          slotBottom = Math.min(slotBottom, Math.round(cr.top - 6));
+        }
+      } else if (cr.bottom < rightRect.top + rightRect.height * 0.45) {
+        slotTop = Math.max(slotTop, Math.round(cr.bottom + 6));
+      } else if (cr.top > rightRect.top + rightRect.height * 0.65) {
+        slotBottom = Math.min(slotBottom, Math.round(cr.top - 6));
+      }
+    }
+
+    return {
+      left: Math.round(rightRect.left + 6),
+      top: slotTop,
+      width: Math.max(120, Math.round(rightRect.width - 12)),
+      height: Math.max(0, slotBottom - slotTop),
+    };
+  }
+
+  function syncLeafTreeSwapGeometry() {
+    const root = document.documentElement;
+    if (!config.swapGraveyardAndLog) {
+      clearSwappedGyLogState();
+      return;
+    }
+
+    const logLeaf = document.querySelector('.wr-leaf[data-leaf="logArea"]');
+    const rightSlot = computeRightRailBodySlot();
+    if (!logLeaf || !rightSlot || rightSlot.height < 48) {
+      clearSwappedGyLogState();
+      return;
+    }
+
+    // Read Endstep's untouched native inline geometry for the left-rail logArea slot (zero feedback loop)
+    const nativeLeft = parseFloat(logLeaf.style.left);
+    const nativeTop = parseFloat(logLeaf.style.top);
+    const nativeWidth = parseFloat(logLeaf.style.width);
+    const nativeHeight = parseFloat(logLeaf.style.height);
+    if (
+      !Number.isFinite(nativeLeft) ||
+      !Number.isFinite(nativeTop) ||
+      !Number.isFinite(nativeWidth) ||
+      !Number.isFinite(nativeHeight) ||
+      nativeWidth < 80
+    ) {
+      clearSwappedGyLogState();
+      return;
+    }
+
+    const compactLogH =
+      root.dataset.upkeepLeafCompactAp === 'true' && root.dataset.upkeepLeafCompactLog === 'true'
+        ? parseFloat(root.style.getPropertyValue('--upkeep-leaf-log-h'))
+        : NaN;
+    const effectiveH = Number.isFinite(compactLogH) && compactLogH > 0 ? compactLogH : nativeHeight;
+
+    const layoutRoot = logLeaf.closest('.wr-layout-root') || logLeaf.parentElement;
+    const layoutRect = layoutRoot ? layoutRoot.getBoundingClientRect() : { left: 0, top: 0 };
+
+    const gyLeft = Math.round(layoutRect.left + nativeLeft + 6);
+    const gyTop = Math.round(layoutRect.top + nativeTop + 4);
+    const gyWidth = Math.max(120, Math.round(nativeWidth - 12));
+    const gyHeight = Math.max(0, Math.round(effectiveH - 8));
+
+    setRootPropIfChanged(root, '--upkeep-swap-gy-left', `${gyLeft}px`);
+    setRootPropIfChanged(root, '--upkeep-swap-gy-top', `${gyTop}px`);
+    setRootPropIfChanged(root, '--upkeep-swap-gy-width', `${gyWidth}px`);
+    setRootPropIfChanged(root, '--upkeep-swap-gy-height', `${gyHeight}px`);
+    setRootPropIfChanged(root, '--upkeep-swap-log-left', `${rightSlot.left}px`);
+    setRootPropIfChanged(root, '--upkeep-swap-log-top', `${rightSlot.top}px`);
+    setRootPropIfChanged(root, '--upkeep-swap-log-width', `${rightSlot.width}px`);
+    setRootPropIfChanged(root, '--upkeep-swap-log-height', `${rightSlot.height}px`);
+    root.dataset.upkeepGySqueezed = gyHeight < 64 ? 'true' : 'false';
+    root.dataset.upkeepSwapReady = 'true';
+  }
+
+  function parseRevealCardEntries(ariaLabel, lineText, detailText, fanNames, overflowCount) {
+    const cleanAria = String(ariaLabel || '').replace(/\s+/g, ' ').trim();
+    const cleanLine = String(lineText || '').replace(/\s+/g, ' ').trim();
+    const cleanDetail = String(detailText || '').replace(/\s+/g, ' ').trim();
+
+    let rawList = '';
+    let tailNote = '';
+
+    if (cleanAria) {
+      let body = '';
+      if (cleanLine && cleanAria.toLowerCase().startsWith(`${cleanLine.toLowerCase()}: `)) {
+        body = cleanAria.slice(cleanLine.length + 2).trim();
+      } else {
+        let colonIdx = -1;
+        if (fanNames.length > 0) {
+          const firstPos = cleanAria.toLowerCase().indexOf(fanNames[0].toLowerCase());
+          if (firstPos > 0) {
+            colonIdx = cleanAria.lastIndexOf(': ', firstPos);
+          }
+        }
+        if (colonIdx < 0) {
+          const revealMatch = cleanAria.match(/(?:revealed|looked at|moved|milled|exiled|discarded|put)[^:]*:/i);
+          if (revealMatch && typeof revealMatch.index === 'number') {
+            colonIdx = revealMatch.index + revealMatch[0].length - 1;
+          } else {
+            colonIdx = cleanAria.indexOf(': ');
+          }
+        }
+        if (colonIdx >= 0) {
+          body = cleanAria.slice(colonIdx + 1).trim();
+        }
+      }
+
+      if (body) {
+        const semiIdx = body.indexOf('; ');
+        if (semiIdx >= 0) {
+          rawList = body.slice(0, semiIdx).trim();
+          tailNote = body.slice(semiIdx + 2).trim();
+        } else {
+          rawList = body;
+        }
+      }
+    }
+
+    if (!rawList) {
+      const names = fanNames.filter(Boolean);
+      if (overflowCount) tailNote = overflowCount;
+      return { names, tailNote };
+    }
+
+    // Protect known MTG card names containing commas (e.g. "Atraxa, Grand Unifier") before splitting on ", "
+    const commaNamesSet = new Set();
+    for (const fn of fanNames) {
+      if (fn && fn.includes(',')) commaNamesSet.add(fn);
+    }
+    if (cleanDetail) {
+      for (const seg of cleanDetail.split(/\s*·\s*/)) {
+        const trimmed = seg.trim();
+        if (trimmed && trimmed.includes(',')) commaNamesSet.add(trimmed);
+      }
+    }
+    cardMetaCache.any.forEach((meta, key) => {
+      const displayName = meta?.name || key;
+      if (displayName && displayName.includes(',')) commaNamesSet.add(displayName);
+    });
+    const commaNames = Array.from(commaNamesSet).sort((a, b) => b.length - a.length);
+
+    let masked = rawList;
+    const placeholders = [];
+    for (const cname of commaNames) {
+      const escaped = cname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(escaped, 'gi');
+      masked = masked.replace(re, (match) => {
+        const token = `\u0001${placeholders.length}\u0001`;
+        placeholders.push(match);
+        return token;
+      });
+    }
+
+    const names = masked
+      .split(/,\s+/)
+      .map((part) =>
+        part
+          .replace(/\u0001(\d+)\u0001/g, (_, idx) => placeholders[Number(idx)] || '')
+          .replace(/\.+$/, '')
+          .trim()
+      )
+      .filter((n) => n && !/^\+\d+$/.test(n));
+
+    return { names: names.length > 0 ? names : fanNames.filter(Boolean), tailNote };
+  }
+
+  function syncLogTextReveals() {
+    if (!config.enabled || !config.textOnlyLogReveals) {
+      document.querySelectorAll('.upkeep-log-reveal-cards').forEach((n) => n.remove());
+      return;
+    }
+
+    const noticeRows = document.querySelectorAll(
+      ':is([data-gamelog-panel], [data-zone="gamelog-display"], [data-leaf="logArea"], [data-log-area]) [data-testid="notice-row"]'
+    );
+
+    noticeRows.forEach((row) => {
+      const isRich = row.getAttribute('data-rich') === 'true';
+      const fanEl = row.querySelector('[data-testid="notice-card-fan"]');
+      const existing = row.querySelector('.upkeep-log-reveal-cards');
+
+      // Once Endstep transitions data-rich off (and natively renders card names in .gl-line), remove our node
+      if (!isRich || !fanEl) {
+        if (existing) existing.remove();
+        return;
+      }
+
+      const fanImgMap = new Map();
+      const fanNames = [];
+      fanEl.querySelectorAll('[data-testid="notice-fan-card"] img, img').forEach((img) => {
+        const src = img.getAttribute('src') || '';
+        let name = (img.getAttribute('alt') || '').trim();
+        if (!name && src) {
+          try {
+            const u = new URL(src, window.location.origin);
+            name = (u.searchParams.get('name') || '').trim();
+          } catch (_) {}
+        }
+        if (name && name !== 'Hidden card' && !name.startsWith('{')) {
+          fanNames.push(name);
+          if (src) fanImgMap.set(name.toLowerCase(), src);
+        }
+      });
+
+      const overflowEl = fanEl.querySelector('[data-testid="notice-fan-count"]');
+      const overflowCount = (overflowEl?.textContent || '').trim();
+      const ariaLabel = row.getAttribute('aria-label') || '';
+      const lineEl = row.querySelector('.gl-line');
+      const detailEl = row.querySelector('[data-testid="notice-row-detail"]');
+      const lineText = (lineEl?.textContent || '').trim();
+      const detailText = (detailEl?.textContent || '').trim();
+
+      const { names, tailNote } = parseRevealCardEntries(ariaLabel, lineText, detailText, fanNames, overflowCount);
+      if (names.length === 0 && !tailNote) {
+        if (existing) existing.remove();
+        return;
+      }
+
+      // Skip injecting if every card name is already visible in .gl-line or [data-testid="notice-row-detail"]
+      const combinedLower = `${lineText} ${detailText}`.toLowerCase();
+      const allAlreadyShown =
+        names.length > 0 &&
+        !tailNote &&
+        names.every((n) => combinedLower.includes(n.toLowerCase()));
+      if (allAlreadyShown) {
+        if (existing) existing.remove();
+        return;
+      }
+
+      const sig = `${names.join('|')}||${tailNote}`;
+      if (existing && existing.dataset.upkeepSig === sig) return;
+
+      const host = row.querySelector('.min-w-0.flex-1') || lineEl?.parentElement || row;
+      const listSpan = existing || document.createElement('span');
+      listSpan.className = 'upkeep-log-reveal-cards';
+      listSpan.dataset.upkeepSig = sig;
+      while (listSpan.firstChild) listSpan.removeChild(listSpan.firstChild);
+
+      names.forEach((cardName, idx) => {
+        if (idx > 0) {
+          listSpan.appendChild(document.createTextNode(', '));
+        }
+        const cardEl = document.createElement('span');
+        cardEl.className = 'upkeep-log-reveal-card';
+        cardEl.textContent = cardName;
+        const lower = cardName.toLowerCase();
+        const imgUrl =
+          fanImgMap.get(lower) || lookupCardMeta('any', cardName)?.imageUrl || toCardImageUrl(cardName);
+        cardEl.addEventListener('mouseenter', () =>
+          showCardZoom(imgUrl, cardName, config.swapGraveyardAndLog ? 'right' : 'left')
+        );
+        cardEl.addEventListener('mouseleave', hideCardZoom);
+        listSpan.appendChild(cardEl);
+      });
+
+      if (tailNote) {
+        const noteEl = document.createElement('span');
+        noteEl.className = 'upkeep-log-reveal-note';
+        noteEl.textContent = names.length > 0 ? ` (${tailNote})` : tailNote;
+        listSpan.appendChild(noteEl);
+      }
+
+      if (listSpan.parentElement !== host) {
+        host.appendChild(listSpan);
+      }
+    });
+  }
+
   function syncLogDockGeometry() {
     const root = document.documentElement;
     if (!config.enabled || !isGameRoute()) {
       root.dataset.upkeepLogsDocked = 'false';
       lastValidLogGeom = null;
       clearLeafTreeLeftRail();
+      clearSwappedGyLogState();
       return;
     }
 
@@ -3748,6 +4089,7 @@
       lastDecisionStableHeight = 0;
 
       syncLeafTreeLeftRail();
+      syncLeafTreeSwapGeometry();
 
       if (nativeLogArea) {
         enhanceLogPanelControls(nativeLogArea, { allowDockBtn: false });
@@ -3783,7 +4125,15 @@
       enhanceLogPanelControls(logPanel, { allowDockBtn: true });
     }
 
+    const swapActive = Boolean(config.swapGraveyardAndLog);
     const wantsLogDocked = Boolean(logPanel && config.autoOpenLogsLeft && !userUndockedLog);
+    const wantsGyInLeftRail = Boolean(
+      swapActive && config.alwaysShowOpponentGraveyard && gyVisible && gyDockMode === 'docked'
+    );
+
+    if (!swapActive) {
+      clearSwappedGyLogState();
+    }
 
     // If leftRail or all of its anchors momentarily unmount during a React re-render, keep last valid docked geometry
     // so the Game Log NEVER teleports back and forth. Note: Commander / multiplayer games intentionally have NO
@@ -3910,16 +4260,40 @@
       ? Math.max(0, Math.floor(pendingBottomY - pendingSlotTopY - pendingOverhead))
       : 0;
 
-    // Only undock if left rail is genuinely collapsed to mobile/narrow width
-    const isLogDocked = wantsLogDocked && railRect.width >= 120;
+    // In swapped mode, the right rail hosts the docked Game Log while the left rail hosts the Dual Graveyards.
+    if (swapActive) {
+      const rightSlot = computeRightRailBodySlot();
+      if (wantsLogDocked && rightSlot && rightSlot.width >= 120) {
+        lastValidLogGeom = rightSlot;
+        if (root.dataset.upkeepLogsDocked !== 'true') root.dataset.upkeepLogsDocked = 'true';
+        const nextSqueezed = rightSlot.height < 48 ? 'true' : 'false';
+        if (root.dataset.upkeepLogSqueezed !== nextSqueezed) root.dataset.upkeepLogSqueezed = nextSqueezed;
+        setRootPropIfChanged(root, '--upkeep-log-left', `${rightSlot.left}px`);
+        setRootPropIfChanged(root, '--upkeep-log-top', `${rightSlot.top}px`);
+        setRootPropIfChanged(root, '--upkeep-log-width', `${rightSlot.width}px`);
+        setRootPropIfChanged(root, '--upkeep-log-height', `${rightSlot.height}px`);
+      } else {
+        root.dataset.upkeepLogsDocked = 'false';
+        root.dataset.upkeepLogSqueezed = 'false';
+      }
+    }
 
-    if (!isLogDocked) {
-      root.dataset.upkeepLogsDocked = 'false';
-      root.dataset.upkeepLogSqueezed = 'false';
+    // Reserve the left-rail middle slot for either Game Log (default) or Dual Graveyards (swapped)
+    const needsLeftMiddleSlot = swapActive
+      ? wantsGyInLeftRail && railRect.width >= 120
+      : wantsLogDocked && railRect.width >= 120;
+
+    if (!needsLeftMiddleSlot) {
+      if (!swapActive) {
+        root.dataset.upkeepLogsDocked = 'false';
+        root.dataset.upkeepLogSqueezed = 'false';
+      } else {
+        delete root.dataset.upkeepSwapReady;
+        delete root.dataset.upkeepGySqueezed;
+      }
       lastDecisionFingerprint = '';
       lastDecisionStableHeight = 0;
-      // Game Log is closed or undocked: size Decision cleanly within the available vertical slot
-      // without stretching simple cards across the full rail height in Commander/multiplayer.
+      // Middle slot is empty: size Decision cleanly within the available vertical slot
       if (hasPendingControls && maxDecisionSpace > 0) {
         const naturalNeeded = measureDecisionNaturalHeight(activeSurface);
         const undockedHeight =
@@ -3948,8 +4322,6 @@
       // Consistent margin- & padding-inclusive measurement (fixes Issue #21 mana-payment jitter)
       const naturalNeeded = measureDecisionNaturalHeight(activeSurface);
 
-      // Reserve room for the docked Event Log when viewport allows, shrinking the log further for
-      // complex/input prompts so the full input window stays visible — and NEVER overlapping.
       let minLogHeight = 0;
       if (totalSharedSpace >= 380) {
         minLogHeight = isComplexSurface ? 72 : 110;
@@ -3987,28 +4359,37 @@
       lastDecisionStableHeight = 0;
     }
 
-    // Strict zero-overlap invariant: logTop + availHeight <= expectedDecisionTop - LOG_DECISION_GAP
+    // Strict zero-overlap invariant: slotTop + availHeight <= expectedDecisionTop - LOG_DECISION_GAP
     const expectedDecisionTop = hasPendingControls
       ? pendingBottomY - pendingOverhead - fixedDecisionHeight
       : pendingBottomY;
-    const maxLogWithoutOverlap = Math.max(
+    const maxSlotWithoutOverlap = Math.max(
       0,
       Math.floor(expectedDecisionTop - topY - (hasPendingControls ? LOG_DECISION_GAP : 0))
     );
     const availHeight = hasPendingControls
-      ? Math.min(maxLogWithoutOverlap, Math.max(0, totalSharedSpace - fixedDecisionHeight))
-      : maxLogWithoutOverlap;
-    const logLeft = Math.round(railRect.left + 6);
-    const logWidth = Math.max(140, Math.round(railRect.width - 12));
+      ? Math.min(maxSlotWithoutOverlap, Math.max(0, totalSharedSpace - fixedDecisionHeight))
+      : maxSlotWithoutOverlap;
+    const slotLeft = Math.round(railRect.left + 6);
+    const slotWidth = Math.max(140, Math.round(railRect.width - 12));
 
-    lastValidLogGeom = { left: logLeft, top: topY, width: logWidth, height: availHeight };
-    if (root.dataset.upkeepLogsDocked !== 'true') root.dataset.upkeepLogsDocked = 'true';
-    const nextSqueezed = availHeight < 48 ? 'true' : 'false';
-    if (root.dataset.upkeepLogSqueezed !== nextSqueezed) root.dataset.upkeepLogSqueezed = nextSqueezed;
-    setRootPropIfChanged(root, '--upkeep-log-left', `${logLeft}px`);
-    setRootPropIfChanged(root, '--upkeep-log-top', `${topY}px`);
-    setRootPropIfChanged(root, '--upkeep-log-width', `${logWidth}px`);
-    setRootPropIfChanged(root, '--upkeep-log-height', `${availHeight}px`);
+    if (swapActive) {
+      setRootPropIfChanged(root, '--upkeep-swap-gy-left', `${slotLeft}px`);
+      setRootPropIfChanged(root, '--upkeep-swap-gy-top', `${topY}px`);
+      setRootPropIfChanged(root, '--upkeep-swap-gy-width', `${slotWidth}px`);
+      setRootPropIfChanged(root, '--upkeep-swap-gy-height', `${availHeight}px`);
+      root.dataset.upkeepGySqueezed = availHeight < 64 ? 'true' : 'false';
+      root.dataset.upkeepSwapReady = 'true';
+    } else {
+      lastValidLogGeom = { left: slotLeft, top: topY, width: slotWidth, height: availHeight };
+      if (root.dataset.upkeepLogsDocked !== 'true') root.dataset.upkeepLogsDocked = 'true';
+      const nextSqueezed = availHeight < 48 ? 'true' : 'false';
+      if (root.dataset.upkeepLogSqueezed !== nextSqueezed) root.dataset.upkeepLogSqueezed = nextSqueezed;
+      setRootPropIfChanged(root, '--upkeep-log-left', `${slotLeft}px`);
+      setRootPropIfChanged(root, '--upkeep-log-top', `${topY}px`);
+      setRootPropIfChanged(root, '--upkeep-log-width', `${slotWidth}px`);
+      setRootPropIfChanged(root, '--upkeep-log-height', `${availHeight}px`);
+    }
   }
 
   // ==========================================================================
@@ -4894,6 +5275,8 @@
     root.dataset.upkeepHidePermGlow = active && config.hidePermanentAbilityGlow ? 'true' : 'false';
     root.dataset.upkeepReduceGlow = active && config.reduceUiGlow !== false ? 'true' : 'false';
     root.dataset.upkeepMtgoTurns = active && config.perPlayerTurnCounter !== false ? 'true' : 'false';
+    root.dataset.upkeepLogTextReveals = active && config.textOnlyLogReveals ? 'true' : 'false';
+    root.dataset.upkeepSwapGyLog = active && config.swapGraveyardAndLog ? 'true' : 'false';
     root.dataset.upkeepPriorityBar = active && config.priorityPhaseBar ? 'true' : 'false';
     root.style.setProperty('--upkeep-gy-width', `${config.graveyardWidth || 268}px`);
 
@@ -4933,11 +5316,14 @@
     delete root.dataset.upkeepBfTexture;
     delete root.dataset.upkeepHidePermGlow;
     delete root.dataset.upkeepReduceGlow;
+    delete root.dataset.upkeepLogTextReveals;
+    delete root.dataset.upkeepSwapGyLog;
     delete root.dataset.upkeepCompactLeft;
     delete root.dataset.upkeepCompactRight;
     delete root.dataset.upkeepCompactH;
     clearPerPlayerTurnDisplays();
     clearLeafTreeLeftRail();
+    clearSwappedGyLogState();
     [
       '--upkeep-ds-height',
       '--upkeep-ds-max-height',
@@ -4970,7 +5356,7 @@
     document.getElementById('upkeep-card-zoom')?.remove();
     document.getElementById('upkeep-tooltip')?.remove();
     document.getElementById('upkeep-priority-hud')?.remove();
-    document.querySelectorAll('.upkeep-combat-actions').forEach((n) => n.remove());
+    document.querySelectorAll('.upkeep-combat-actions, .upkeep-log-reveal-cards').forEach((n) => n.remove());
     resetAllLifeFeedback();
     document.querySelectorAll('[data-upkeep-hidden-toast]').forEach((n) => {
       delete n.dataset.upkeepHiddenToast;
@@ -5096,6 +5482,7 @@
     enhanceDecisionTargetBar();
     syncCombatDecisionActions();
     syncLogDockGeometry();
+    syncLogTextReveals();
     syncStackPanel();
     hideRightRailNotifications();
     syncPhaseTimeline();
@@ -5150,7 +5537,7 @@
       for (const m of mutations) {
         if (
           m.target instanceof Element &&
-          m.target.closest('#upkeep-graveyards-dock, #upkeep-card-zoom, #upkeep-phase-timeline, #upkeep-tooltip, #upkeep-priority-hud, .upkeep-life-delta, .upkeep-combat-actions')
+          m.target.closest('#upkeep-graveyards-dock, #upkeep-card-zoom, #upkeep-phase-timeline, #upkeep-tooltip, #upkeep-priority-hud, .upkeep-life-delta, .upkeep-combat-actions, .upkeep-log-reveal-cards')
         ) {
           continue;
         }

@@ -435,6 +435,7 @@ export function ConfigView({ config, onChange }: ConfigViewProps) {
                     ['showMidlineTimeline', 'Horizontal Phase Timeline (midline)'],
                     ['alwaysShowOpponentGraveyard', 'Dual Graveyards in right rail (Opp + You)'],
                     ['autoOpenLogsLeft', 'Auto-open & dock Game Log (left rail)'],
+                    ['swapGraveyardAndLog', 'Swap Graveyard & Game Log'],
                     ['hideActionToasts', 'Hide right-side action notifications'],
                     ['anchorStackTopLeft', 'Anchor "The Stack" at top-left of board'],
                   ] as const
@@ -561,6 +562,7 @@ export function ConfigView({ config, onChange }: ConfigViewProps) {
                     ['enableHoverZoom', 'Card hover zoom in Graveyards'],
                     ['hidePermanentAbilityGlow', 'Hide permanent ability glow'],
                     ['reduceUiGlow', 'Reduce ambient UI glow'],
+                    ['textOnlyLogReveals', 'Text-only revealed cards in Log'],
                   ] as const
                 ).map(([key, label]) => (
                   <label

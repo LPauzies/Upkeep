@@ -146,6 +146,8 @@
     graveyardAutoScroll: false,
     graveyardGroupDuplicates: false,
     perPlayerTurnCounter: true,
+    textOnlyLogReveals: false,
+    swapGraveyardAndLog: false,
     priorityHighlight: 'panel',
     priorityPhaseBar: false,
     floatingPriorityHud: false,
@@ -626,7 +628,8 @@
       `stackAnchor=${Boolean(current.anchorStackTopLeft)}`,
       `persistWin=${Boolean(current.windowPersistence?.enabled)}`,
       `bf=${current.battlefieldStyle || 'solid'}${current.battlefieldTexture ? '+tex' : ''}${current.hidePermanentAbilityGlow ? '+noglow' : ''}${current.reduceUiGlow !== false ? '+calm' : ''}`,
-      `gy=${current.graveyardLayout}${current.graveyardGroupDuplicates ? '+grp' : '+exact'}${current.graveyardAutoScroll ? '+scroll' : ''}${current.slimRightRail ? '+slim' : ''}`,
+      `gy=${current.graveyardLayout}${current.graveyardGroupDuplicates ? '+grp' : '+exact'}${current.graveyardAutoScroll ? '+scroll' : ''}${current.slimRightRail ? '+slim' : ''}${current.swapGraveyardAndLog ? '+swap' : ''}`,
+      `logTextReveals=${Boolean(current.textOnlyLogReveals)}`,
       `mtgoTurns=${Boolean(current.perPlayerTurnCounter)}`,
       `prio=${current.priorityHighlight || 'panel'}${current.priorityPhaseBar ? '+bar' : ''}${current.floatingPriorityHud ? '+hud' : ''}`,
       `palette=${current.colorblindMode || 'none'}`,
@@ -1160,6 +1163,8 @@
         graveyardAutoScroll: saved.graveyardAutoScroll === true,
         graveyardGroupDuplicates: saved.graveyardGroupDuplicates === true,
         perPlayerTurnCounter: saved.perPlayerTurnCounter !== false,
+        textOnlyLogReveals: Boolean(saved.textOnlyLogReveals),
+        swapGraveyardAndLog: Boolean(saved.swapGraveyardAndLog),
         priorityHighlight: ['frame', 'panel', 'board', 'panel-board', 'half', 'half-panel', 'off'].includes(saved.priorityHighlight)
           ? saved.priorityHighlight
           : 'panel',
@@ -1193,6 +1198,7 @@
     bindCheck('toggle-timeline', 'showMidlineTimeline', syncTimelinePosRowState);
     bindCheck('toggle-gy', 'alwaysShowOpponentGraveyard');
     bindCheck('toggle-logs', 'autoOpenLogsLeft');
+    bindCheck('toggle-swap-gy-log', 'swapGraveyardAndLog');
     bindCheck('toggle-toasts', 'hideActionToasts');
     bindCheck('toggle-stack', 'anchorStackTopLeft');
     bindCheck('toggle-hud', 'highContrastHud');
@@ -1200,6 +1206,7 @@
     bindCheck('toggle-bf-texture', 'battlefieldTexture');
     bindCheck('toggle-hide-perm-glow', 'hidePermanentAbilityGlow');
     bindCheck('toggle-reduce-ui-glow', 'reduceUiGlow');
+    bindCheck('toggle-log-text-reveals', 'textOnlyLogReveals');
     bindCheck('toggle-gy-group', 'graveyardGroupDuplicates');
     bindCheck('toggle-gy-autoscroll', 'graveyardAutoScroll');
     bindCheck('toggle-slim-rail', 'slimRightRail');

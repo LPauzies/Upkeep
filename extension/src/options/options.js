@@ -170,6 +170,16 @@
     { id: false, label: 'Default (Endstep)' },
   ];
 
+  const SWAP_GY_LOG_OPTIONS = [
+    { id: false, label: 'Default (Log Left · GY Right)' },
+    { id: true, label: 'Swapped (GY Left · Log Right)' },
+  ];
+
+  const LOG_TEXT_REVEALS_OPTIONS = [
+    { id: false, label: 'Card Thumbnails (Endstep)' },
+    { id: true, label: 'Text Only' },
+  ];
+
   const COLOR_GROUPS = [
     {
       title: 'Battlefield (Turn-Aware)',
@@ -237,6 +247,8 @@
     graveyardLayout: 'stacked',
     graveyardGroupDuplicates: false,
     perPlayerTurnCounter: true,
+    swapGraveyardAndLog: false,
+    textOnlyLogReveals: false,
     colors: { ...COLOR_PRESETS.none },
     windowPersistence: structuredClone(DEFAULT_WINDOW_PERSISTENCE),
     selectors: { ...DEFAULT_SELECTORS },
@@ -254,6 +266,8 @@
   const timelinePosButtonRefs = new Map();
   const permGlowButtonRefs = new Map();
   const uiGlowButtonRefs = new Map();
+  const swapGyLogButtonRefs = new Map();
+  const logTextRevealsButtonRefs = new Map();
   const wpEnabledButtonRefs = new Map();
   const wpScopeButtonRefs = new Map();
   let statusTimer = null;
@@ -681,6 +695,80 @@
     });
 
     syncUiGlowButtons();
+  }
+
+  function syncSwapGyLogButtons() {
+    const swapped = Boolean(current.swapGraveyardAndLog);
+    swapGyLogButtonRefs.forEach((btn, val) => {
+      const active = swapped === val;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+  }
+
+  function renderSwapGyLogBar() {
+    const bar = document.getElementById('swap-gy-log-bar');
+    if (!bar) return;
+    while (bar.firstChild) bar.removeChild(bar.firstChild);
+    swapGyLogButtonRefs.clear();
+
+    SWAP_GY_LOG_OPTIONS.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'style-btn';
+      btn.setAttribute('role', 'radio');
+      btn.textContent = opt.label;
+      btn.addEventListener('click', () => {
+        current.swapGraveyardAndLog = opt.id;
+        syncSwapGyLogButtons();
+        persist(
+          opt.id
+            ? 'Swapped Graveyards (left rail) and Game Log (right rail).'
+            : 'Restored default positions (Log left, Graveyards right).'
+        );
+      });
+      bar.appendChild(btn);
+      swapGyLogButtonRefs.set(opt.id, btn);
+    });
+
+    syncSwapGyLogButtons();
+  }
+
+  function syncLogTextRevealsButtons() {
+    const textOnly = Boolean(current.textOnlyLogReveals);
+    logTextRevealsButtonRefs.forEach((btn, val) => {
+      const active = textOnly === val;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+  }
+
+  function renderLogTextRevealsBar() {
+    const bar = document.getElementById('log-text-reveals-bar');
+    if (!bar) return;
+    while (bar.firstChild) bar.removeChild(bar.firstChild);
+    logTextRevealsButtonRefs.clear();
+
+    LOG_TEXT_REVEALS_OPTIONS.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'style-btn';
+      btn.setAttribute('role', 'radio');
+      btn.textContent = opt.label;
+      btn.addEventListener('click', () => {
+        current.textOnlyLogReveals = opt.id;
+        syncLogTextRevealsButtons();
+        persist(
+          opt.id
+            ? 'Revealed cards in the Game Log will display as text only.'
+            : 'Restored Endstep card thumbnails for revealed cards in the Game Log.'
+        );
+      });
+      bar.appendChild(btn);
+      logTextRevealsButtonRefs.set(opt.id, btn);
+    });
+
+    syncLogTextRevealsButtons();
   }
 
   function renderColorGroups() {
@@ -1220,6 +1308,8 @@
           : 'stacked',
         graveyardGroupDuplicates: saved.graveyardGroupDuplicates === true,
         perPlayerTurnCounter: saved.perPlayerTurnCounter !== false,
+        swapGraveyardAndLog: Boolean(saved.swapGraveyardAndLog),
+        textOnlyLogReveals: Boolean(saved.textOnlyLogReveals),
         colors: mergedColors,
         windowPersistence: mergeWindowPersistence(saved.windowPersistence),
         selectors: { ...DEFAULT_SELECTORS, ...(saved.selectors || {}) },
@@ -1239,6 +1329,8 @@
     renderTimelinePosBar();
     renderPermGlowBar();
     renderUiGlowBar();
+    renderSwapGyLogBar();
+    renderLogTextRevealsBar();
 
     renderPresets();
     renderBattlefieldStyles();

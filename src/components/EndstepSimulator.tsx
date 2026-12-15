@@ -155,12 +155,13 @@ const SIM_HAND_CARDS: MtgCard[] = [
 
 interface SimLogLine {
   id: string;
-  kind: 'turn' | 'phase' | 'event';
+  kind: 'turn' | 'phase' | 'event' | 'reveal';
   nativeTurnNum?: number;
   perPlayerTurnNum?: number;
   actor?: 'opp' | 'self';
   text: string;
   highlight?: string;
+  revealedCards?: MtgCard[];
 }
 
 const INITIAL_SIM_LOGS: SimLogLine[] = [
@@ -193,6 +194,12 @@ const INITIAL_SIM_LOGS: SimLogLine[] = [
   { id: 'l12', kind: 'event', text: 'Jacques Chibrac played', highlight: 'Plains' },
   { id: 'l13', kind: 'event', text: 'Jacques Chibrac cast', highlight: 'Thraben Inspector' },
   { id: 'l14', kind: 'event', text: 'Jacques Chibrac triggered', highlight: 'Thraben Inspector' },
+  {
+    id: 'l15',
+    kind: 'reveal',
+    text: 'Forge AI revealed 3',
+    revealedCards: [SIM_OPP_CREATURE, SIM_HAND_CARDS[0], SIM_HAND_CARDS[3]],
+  },
 ];
 
 const COMPARISON_MATRIX = [
@@ -445,6 +452,229 @@ function BoardViewport({
       : 'bg-[#0F131B] border-white/10'
     : 'bg-[#120F0B] border-[#2C241B]';
 
+  const isSwapped = isUpkeep && config.swapGraveyardAndLog;
+  const textOnlyReveals = isUpkeep && config.textOnlyLogReveals;
+
+  const gameLogBlock = (
+    <div className="flex-1 min-h-0 flex flex-col">
+      <div
+        className={`px-3 py-1.5 flex items-center justify-between border-b ${
+          isUpkeep
+            ? 'bg-[#111622] border-white/10'
+            : 'bg-[#15110C] border-[#292219]'
+        }`}
+      >
+        <span
+          className={
+            isUpkeep
+              ? 'text-[10px] font-bold uppercase tracking-[0.12em] text-[#C9A45C]'
+              : 'text-[11px] font-medium italic text-[#C8BEAC]'
+          }
+        >
+          {isUpkeep ? 'LOG' : 'Log'}
+        </span>
+        <span className="text-[11px] text-[#8E95A5]" title="Pop out log">
+          ↗
+        </span>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-3 py-2 flex flex-col justify-end gap-1 text-[10.5px] leading-snug">
+        {showOpeningEmpty ? (
+          <div className="my-auto text-center text-[11px] text-[#6E7484]">
+            No events yet
+          </div>
+        ) : (
+          logs.map((entry) => {
+            if (entry.kind === 'turn') {
+              const tNum =
+                isUpkeep && config.perPlayerTurnCounter
+                  ? entry.perPlayerTurnNum
+                  : entry.nativeTurnNum;
+              return (
+                <div
+                  key={entry.id}
+                  className={`mt-1.5 pt-1 border-t flex items-center justify-between ${
+                    isUpkeep
+                      ? entry.actor === 'self'
+                        ? 'border-[#C9A45C]/35 text-[#DFBD78]'
+                        : 'border-[#5D87B8]/35 text-[#8AB4E6]'
+                      : 'border-[#3B3022] text-[#C9A45C]'
+                  }`}
+                >
+                  <span className="font-mono-tabular font-bold text-[10px] tracking-wide">
+                    T{tNum} {entry.text}
+                  </span>
+                  {entry.highlight && (
+                    <span className="text-[9px] uppercase tracking-wider opacity-70">
+                      {entry.highlight}
+                    </span>
+                  )}
+                </div>
+              );
+            }
+            if (entry.kind === 'phase') {
+              return (
+                <div
+                  key={entry.id}
+                  className="text-center text-[8.5px] uppercase tracking-[0.14em] text-[#7D828F] py-0.5"
+                >
+                  {entry.text}
+                </div>
+              );
+            }
+            if (entry.kind === 'reveal' && entry.revealedCards) {
+              return (
+                <div
+                  key={entry.id}
+                  className={`text-[10px] ${
+                    isUpkeep ? 'text-[#C6CCD8]' : 'text-[#B8AE9D]'
+                  }`}
+                >
+                  <div>
+                    <span className="opacity-50 mr-1">◉</span>
+                    {entry.text}
+                  </div>
+                  {textOnlyReveals ? (
+                    <div className="pl-3 mt-0.5 text-[9.5px] leading-snug text-[#9CA3B2]">
+                      {entry.revealedCards.map((card, idx) => (
+                        <span key={card.id}>
+                          {idx > 0 && ', '}
+                          <span
+                            onMouseEnter={() => onHoverCard(card)}
+                            onMouseLeave={() => onHoverCard(null)}
+                            className="font-semibold text-[#C9A45C] hover:underline cursor-pointer"
+                          >
+                            {card.name}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="pl-3 mt-1 flex items-center gap-1">
+                      {entry.revealedCards.map((card) => (
+                        <img
+                          key={card.id}
+                          src={card.artUrl}
+                          alt={card.name}
+                          onMouseEnter={() => onHoverCard(card)}
+                          onMouseLeave={() => onHoverCard(null)}
+                          className="w-[26px] h-[36px] object-cover border border-white/20 cursor-pointer"
+                          draggable={false}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            }
+            return (
+              <div
+                key={entry.id}
+                className={`text-[10px] ${
+                  isUpkeep ? 'text-[#C6CCD8]' : 'text-[#B8AE9D]'
+                }`}
+              >
+                <span className="opacity-50 mr-1">•</span>
+                {entry.text}{' '}
+                {entry.highlight && (
+                  <strong className="font-semibold text-[#F5F1E8]">{entry.highlight}</strong>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+
+  const dualGraveyardsBlock = (
+    <div className="flex-1 min-h-0 flex flex-col divide-y divide-white/10">
+      {/* Opponent Graveyard Dock */}
+      <div className="flex-1 min-h-0 flex flex-col">
+        <div className="px-3 py-1.5 bg-[#121722] border-b border-white/10 flex items-center justify-between">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#DFBD78] truncate">
+              Opponent GY
+            </span>
+            <span className="font-mono-tabular text-[10px] font-bold text-[#F2EEE6]">
+              {oppGraveyard.length}
+            </span>
+          </div>
+          {oppDistinctTypes > 0 && (
+            <span className="text-[9px] font-mono-tabular text-[#9CA3B2]">
+              {oppDistinctTypes} types
+            </span>
+          )}
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-2 flex flex-col gap-1">
+          {oppGraveyard.length === 0 ? (
+            <div className="my-auto text-center text-[10px] text-[#6E7485] px-2">
+              Opponent graveyard updates live here.
+            </div>
+          ) : (
+            oppGraveyard.map((card) => (
+              <div
+                key={card.id}
+                onMouseEnter={() => onHoverCard(card)}
+                onMouseLeave={() => onHoverCard(null)}
+                className="px-2 py-1.5 bg-[#141925] hover:bg-[#1B2233] border border-white/10 hover:border-[#C9A45C]/60 flex items-center justify-between gap-2 cursor-pointer transition-colors"
+              >
+                <div className="min-w-0">
+                  <div className="text-[10.5px] font-semibold text-[#F2EEE6] truncate">
+                    {card.name}
+                  </div>
+                  <div className="text-[8.5px] text-[#8E96A8] truncate">{card.typeLine}</div>
+                </div>
+                <ManaCost cost={card.manaCost} compact />
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+
+      {/* Your Graveyard Dock */}
+      <div className="flex-1 min-h-0 flex flex-col">
+        <div className="px-3 py-1.5 bg-[#121722] border-b border-white/10 flex items-center justify-between">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#89B4E8] truncate">
+              Your GY
+            </span>
+            <span className="font-mono-tabular text-[10px] font-bold text-[#F2EEE6]">
+              {selfGraveyard.length}
+            </span>
+          </div>
+          <span className="text-[9px] font-mono-tabular text-[#6F788A]">LIVE</span>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-2 flex flex-col gap-1">
+          {selfGraveyard.length === 0 ? (
+            <div className="my-auto text-center text-[10px] text-[#6E7485] px-2">
+              Your graveyard cards appear live here.
+            </div>
+          ) : (
+            selfGraveyard.map((card) => (
+              <div
+                key={card.id}
+                onMouseEnter={() => onHoverCard(card)}
+                onMouseLeave={() => onHoverCard(null)}
+                className="px-2 py-1.5 bg-[#141925] hover:bg-[#1B2233] border border-white/10 hover:border-[#5D87B8]/70 flex items-center justify-between gap-2 cursor-pointer transition-colors"
+              >
+                <div className="min-w-0">
+                  <div className="text-[10.5px] font-semibold text-[#F2EEE6] truncate">
+                    {card.name}
+                  </div>
+                  <div className="text-[8.5px] text-[#8E96A8] truncate">{card.typeLine}</div>
+                </div>
+                <ManaCost cost={card.manaCost} compact />
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div
       className={`w-full h-[760px] grid grid-cols-[268px_minmax(0,1fr)_242px] overflow-hidden select-none ${
@@ -529,91 +759,8 @@ function BoardViewport({
           </div>
         </div>
 
-        {/* 2. Game Log */}
-        <div className="flex-1 min-h-0 flex flex-col">
-          <div
-            className={`px-3 py-1.5 flex items-center justify-between border-b ${
-              isUpkeep
-                ? 'bg-[#111622] border-white/10'
-                : 'bg-[#15110C] border-[#292219]'
-            }`}
-          >
-            <span
-              className={
-                isUpkeep
-                  ? 'text-[10px] font-bold uppercase tracking-[0.12em] text-[#C9A45C]'
-                  : 'text-[11px] font-medium italic text-[#C8BEAC]'
-              }
-            >
-              {isUpkeep ? 'LOG' : 'Log'}
-            </span>
-            <span className="text-[11px] text-[#8E95A5]" title="Pop out log">
-              ↗
-            </span>
-          </div>
-
-          <div className="flex-1 overflow-y-auto px-3 py-2 flex flex-col justify-end gap-1 text-[10.5px] leading-snug">
-            {showOpeningEmpty ? (
-              <div className="my-auto text-center text-[11px] text-[#6E7484]">
-                No events yet
-              </div>
-            ) : (
-              logs.map((entry) => {
-                if (entry.kind === 'turn') {
-                  const tNum =
-                    isUpkeep && config.perPlayerTurnCounter
-                      ? entry.perPlayerTurnNum
-                      : entry.nativeTurnNum;
-                  return (
-                    <div
-                      key={entry.id}
-                      className={`mt-1.5 pt-1 border-t flex items-center justify-between ${
-                        isUpkeep
-                          ? entry.actor === 'self'
-                            ? 'border-[#C9A45C]/35 text-[#DFBD78]'
-                            : 'border-[#5D87B8]/35 text-[#8AB4E6]'
-                          : 'border-[#3B3022] text-[#C9A45C]'
-                      }`}
-                    >
-                      <span className="font-mono-tabular font-bold text-[10px] tracking-wide">
-                        T{tNum} {entry.text}
-                      </span>
-                      {entry.highlight && (
-                        <span className="text-[9px] uppercase tracking-wider opacity-70">
-                          {entry.highlight}
-                        </span>
-                      )}
-                    </div>
-                  );
-                }
-                if (entry.kind === 'phase') {
-                  return (
-                    <div
-                      key={entry.id}
-                      className="text-center text-[8.5px] uppercase tracking-[0.14em] text-[#7D828F] py-0.5"
-                    >
-                      {entry.text}
-                    </div>
-                  );
-                }
-                return (
-                  <div
-                    key={entry.id}
-                    className={`text-[10px] ${
-                      isUpkeep ? 'text-[#C6CCD8]' : 'text-[#B8AE9D]'
-                    }`}
-                  >
-                    <span className="opacity-50 mr-1">•</span>
-                    {entry.text}{' '}
-                    {entry.highlight && (
-                      <strong className="font-semibold text-[#F5F1E8]">{entry.highlight}</strong>
-                    )}
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </div>
+        {/* 2. Game Log (or Dual Graveyards when swapped in MTGO mode) */}
+        {isSwapped ? dualGraveyardsBlock : gameLogBlock}
 
         {/* 3. Decision Frame (.pk-frame) */}
         <div
@@ -1242,93 +1389,9 @@ function BoardViewport({
           />
         </div>
 
-        {/* Right Rail Body: Live Dual Graveyards (Upkeep) vs Vertical 13-Step Phase Ladder (New Endstep) */}
+        {/* Right Rail Body: Live Dual Graveyards (or Game Log when swapped) vs Vertical 13-Step Phase Ladder (New Endstep) */}
         {isUpkeep ? (
-          <div className="flex-1 min-h-0 flex flex-col divide-y divide-white/10">
-            {/* Opponent Graveyard Dock */}
-            <div className="flex-1 min-h-0 flex flex-col">
-              <div className="px-3 py-1.5 bg-[#121722] border-b border-white/10 flex items-center justify-between">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#DFBD78] truncate">
-                    Opponent GY
-                  </span>
-                  <span className="font-mono-tabular text-[10px] font-bold text-[#F2EEE6]">
-                    {oppGraveyard.length}
-                  </span>
-                </div>
-                {oppDistinctTypes > 0 && (
-                  <span className="text-[9px] font-mono-tabular text-[#9CA3B2]">
-                    {oppDistinctTypes} types
-                  </span>
-                )}
-              </div>
-
-              <div className="flex-1 overflow-y-auto p-2 flex flex-col gap-1">
-                {oppGraveyard.length === 0 ? (
-                  <div className="my-auto text-center text-[10px] text-[#6E7485] px-2">
-                    Opponent graveyard updates live here.
-                  </div>
-                ) : (
-                  oppGraveyard.map((card) => (
-                    <div
-                      key={card.id}
-                      onMouseEnter={() => onHoverCard(card)}
-                      onMouseLeave={() => onHoverCard(null)}
-                      className="px-2 py-1.5 bg-[#141925] hover:bg-[#1B2233] border border-white/10 hover:border-[#C9A45C]/60 flex items-center justify-between gap-2 cursor-pointer transition-colors"
-                    >
-                      <div className="min-w-0">
-                        <div className="text-[10.5px] font-semibold text-[#F2EEE6] truncate">
-                          {card.name}
-                        </div>
-                        <div className="text-[8.5px] text-[#8E96A8] truncate">{card.typeLine}</div>
-                      </div>
-                      <ManaCost cost={card.manaCost} compact />
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-
-            {/* Your Graveyard Dock */}
-            <div className="flex-1 min-h-0 flex flex-col">
-              <div className="px-3 py-1.5 bg-[#121722] border-b border-white/10 flex items-center justify-between">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#89B4E8] truncate">
-                    Your GY
-                  </span>
-                  <span className="font-mono-tabular text-[10px] font-bold text-[#F2EEE6]">
-                    {selfGraveyard.length}
-                  </span>
-                </div>
-                <span className="text-[9px] font-mono-tabular text-[#6F788A]">LIVE</span>
-              </div>
-
-              <div className="flex-1 overflow-y-auto p-2 flex flex-col gap-1">
-                {selfGraveyard.length === 0 ? (
-                  <div className="my-auto text-center text-[10px] text-[#6E7485] px-2">
-                    Your graveyard cards appear live here.
-                  </div>
-                ) : (
-                  selfGraveyard.map((card) => (
-                    <div
-                      key={card.id}
-                      onMouseEnter={() => onHoverCard(card)}
-                      onMouseLeave={() => onHoverCard(null)}
-                      className="px-2 py-1.5 bg-[#141925] hover:bg-[#1B2233] border border-white/10 hover:border-[#5D87B8]/70 flex items-center justify-between gap-2 cursor-pointer transition-colors"
-                    >
-                      <div className="min-w-0">
-                        <div className="text-[10.5px] font-semibold text-[#F2EEE6] truncate">
-                          {card.name}
-                        </div>
-                        <div className="text-[8.5px] text-[#8E96A8] truncate">{card.typeLine}</div>
-                      </div>
-                      <ManaCost cost={card.manaCost} compact />
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
+          isSwapped ? gameLogBlock : dualGraveyardsBlock
         ) : (
           /* Native New Endstep: Full Vertical 13-Step Phase Ladder (No Graveyard visibility) */
           <div className="flex-1 min-h-0 overflow-y-auto px-2 py-2 flex flex-col gap-1">

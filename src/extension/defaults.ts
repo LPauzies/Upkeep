@@ -243,6 +243,8 @@ export const DEFAULT_UPKEEP_CONFIG: UpkeepConfig = {
   priorityPhaseBar: false,
   floatingPriorityHud: false,
   perPlayerTurnCounter: true,
+  textOnlyLogReveals: false,
+  swapGraveyardAndLog: false,
   colors: { ...COLOR_PRESETS.none },
   windowPersistence: structuredClone(DEFAULT_WINDOW_PERSISTENCE),
   shortcuts: {
