@@ -17,6 +17,7 @@ to drop one, delete its files, its lines in the manifest and `popup.html`, and t
 | App themes | `themes.js`, `themes.popup.js` | `site`, `colors` | `upkeep.css`: fixed golds and text colors turned into tokens, `--ul-bf-deep`, `--ul-ds-tertiary`; `popup.js`: `extraFields`, `UpkeepPopupColors`, `shownColor`, `paintChips`, reset button; `popup.css`: `.select-row[hidden]`; `#ul-preset`, `#ul-site-colors`, `#ul-colors`, `#ul-reset-site`, `#ul-reset-colors`, hidden `#select-theme` |
 | Font | `font.js`, `font.popup.js` | `font` | `popup.css`: `.select-row[hidden]`; `#ul-font`, `#ul-font-row` |
 | Even battlefield split | `half-split.js` | `half` | `#ul-half` |
+| Menu embers switch | `embers.js` | `embers` | `#ul-embers` |
 | Clean card corners: one radius for every card, white specks of Alpha/Beta scans covered | `card-corners.js`, `card-corners.css`, `card-corners.content.js`, `scans.content.js` | `trim` | `#ul-trim` |
 
 Themes and font share `.select-row[hidden]` in `popup.css`: remove it only with both.
