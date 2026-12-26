@@ -1156,7 +1156,7 @@ html[data-upkeep-active="true"] [data-zone="decision-surface"] .wr-ds-body {
 html[data-upkeep-active="true"] [data-zone="decision-surface"] .pk-frame-body {
   background: transparent !important;
   background-image: none !important;
-  padding: 0 !important;
+  padding: 4px !important; /* Endstep's own value: room for the focus ring of the fields, offset by its -4px margin */
   border: none !important;
   box-shadow: none !important;
   color: var(--upkeep-text-primary) !important;
