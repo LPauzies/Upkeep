@@ -22,6 +22,12 @@ import {
 } from './templates';
 import type { UpkeepConfig } from './types';
 
+const extraSources = import.meta.glob<string>('../../extension/src/extra/*.{js,css}', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
 export type PackageTarget = 'chrome' | 'firefox' | 'repo';
 
 export interface ComplianceCheck {
@@ -115,6 +121,9 @@ function addExtensionSources(zip: JSZip, config: UpkeepConfig, prefix = '') {
   zip.file(`${prefix}src/options/options.html`, generateOptionsHtml());
   zip.file(`${prefix}src/options/options.css`, generateOptionsCss());
   zip.file(`${prefix}src/options/options.js`, generateOptionsJs(config));
+  for (const [path, source] of Object.entries(extraSources)) {
+    zip.file(prefix + path.replace('../../extension/', ''), source);
+  }
 }
 
 export function auditStoreCompliance(config: UpkeepConfig): {

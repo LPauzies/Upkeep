@@ -39,6 +39,14 @@
       "css": ["src/content/upkeep.css"],
       "js": ["src/content/upkeep.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://endstep.cc/*"],
+      "js": [
+        "src/extra/core.js",
+        "src/extra/core.content.js"
+      ],
+      "run_at": "document_start"
     }
   ]
 }

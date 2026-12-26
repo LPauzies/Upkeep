@@ -1,0 +1,16 @@
+# Extra features
+
+Each feature lives in its own files and depends only on `core.*` (themes and draft grades also follow `colorblind.js` when it is there). To take one, copy its files and the edits listed here;
+to drop one, delete its files, its lines in the manifest and `popup.html`, and those edits.
+
+| Suffix | Loaded by |
+|---|---|
+| `X.js` | page (`document_start`), popup (except `game-log.js`) and tests: settings, generated CSS, pure functions |
+| `X.content.js`, `X.css` | page (`document_idle`; `core.content.js` at `document_start`) |
+| `X.popup.js` | popup |
+
+| Feature | Files | Settings | Edits to existing files |
+|---|---|---|---|
+| Shared base | `core.js`, `core.content.js`, `core.popup.js` | | |
+
+`#ul-...` are the entries in `popup.html`. Settings are stored in `ul_config` (`chrome.storage.local`).
