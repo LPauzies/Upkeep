@@ -15,7 +15,7 @@ MTG UI overhaul for endstep.cc: dual live graveyards, midline phase bar, locked 
 ## Full Store Description (Copy-Paste Ready — Plain Text)
 
 ```text
-Upkeep is a clean, tournament-inspired UI extension for Magic: The Gathering matches on endstep.cc (both /game/* and /spectate/*). Designed for clarity and zero visual clutter, Upkeep keeps every critical piece of game state visible at a glance without ever shrinking or altering your cards.
+Upkeep is a clean, tournament-inspired UI extension for Magic: The Gathering matches on endstep.cc (both /game/* and /spectate/*). Designed for clarity and zero visual clutter, Upkeep keeps every critical piece of game state visible at a glance without ever shrinking your cards.
 
 KEY FEATURES
 
@@ -56,7 +56,7 @@ Full Control & Keyboard Shortcuts
 - Advanced DOM Selector Options page so you can adapt selectors immediately if endstep.cc updates its markup.
 
 PRIVACY & PERMISSIONS
-- Zero data collection, zero analytics, and zero external requests.
+- Zero data collection and zero analytics. On endstep.cc the extension only requests card pictures and card data that the site itself uses; the popup contacts GitHub for the contributors list, and the bug report service when you send a report.
 - Only requests local storage (to save your preferences) and access to https://endstep.cc/*.
 - Open-source on GitHub: https://github.com/LPauzies/Upkeep
 ```

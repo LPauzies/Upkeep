@@ -55,6 +55,7 @@
       "js": [
         "src/extra/core.js",
         "src/extra/corners.js",
+        "src/extra/card-corners.js",
         "src/extra/half-split.js",
         "src/extra/core.content.js"
       ],
@@ -63,7 +64,12 @@
     {
       "matches": ["https://endstep.cc/*"],
       "css": [
-        "src/extra/corners.css"
+        "src/extra/corners.css",
+        "src/extra/card-corners.css"
+      ],
+      "js": [
+        "src/extra/scans.content.js",
+        "src/extra/card-corners.content.js"
       ],
       "run_at": "document_idle"
     }
