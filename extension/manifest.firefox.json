@@ -82,6 +82,7 @@
         "src/extra/blacks.content.js",
         "src/extra/game-log.content.js",
         "src/extra/rank.js",
+        "src/extra/winrates.js",
         "src/extra/deck-helper.content.js"
       ],
       "run_at": "document_idle"

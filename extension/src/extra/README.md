@@ -8,7 +8,7 @@ to drop one, delete its files, its lines in the manifest and `popup.html`, and t
 | `X.js` | page (`document_start`) and popup (except `game-log.js`): settings, generated CSS, pure functions |
 | `X.content.js`, `X.css` | page (`document_idle`; `core.content.js` at `document_start`) |
 | `X.popup.js` | popup |
-| `rank.js` | page (`document_idle`): card ranking data |
+| `rank.js`, `winrates.js` | page (`document_idle`): card ranking and win rate data |
 
 | Feature | Files | Settings | Edits to existing files |
 |---|---|---|---|
@@ -26,10 +26,12 @@ to drop one, delete its files, its lines in the manifest and `popup.html`, and t
 | Ability text no longer hidden on hover (planeswalkers) | | | `upkeep.css`: `.pk-row-hit:hover` in menus |
 | End-of-match backdrop no longer styled as a window | | | `upkeep.css`: `.match-record-scrim` left out of the dialog rule |
 | Game log export | `game-log.js`, `game-log.content.js`, `game-log.popup.js` | | `#ul-status`, `#ul-save-log` |
-| Draft and deck helper | `deck-helper.js`, `deck-helper.content.js`, `deck-helper.css`, `rank.js` | `helper` | `#ul-helper` |
+| Draft and deck helper | `deck-helper.js`, `deck-helper.content.js`, `deck-helper.css`, `rank.js`, `winrates.js` (made by `scripts/winrates.py`) | `helper` | `#ul-helper` |
 
 `scans.content.js` reads the card pictures for both corners and blacks, and loads before them: delete it only when removing both.
 
 Themes and font share `.select-row[hidden]` in `popup.css`: remove it only with both.
+
+Sources of the bundled data: `THIRD-PARTY.md`.
 
 `#ul-...` are the entries in `popup.html`. Settings are stored in `ul_config` (`chrome.storage.local`).

@@ -3,13 +3,14 @@
   const U = globalThis.UpkeepExtra;
 
   // ---------- Cards on screen (draft and deck building) ----------
+  const COPIES = '.es-dl-q, .es-dl-n, .es-ed-gn, .es-ed-qty'; // the number of copies in the different views
   function countOf(el) {
     let row = el;
-    if (!row.querySelector('.es-dl-q, .es-ed-gn')) {
+    if (!row.querySelector(COPIES)) {
       const li = el.closest('li');
       if (li && li.querySelectorAll('[data-es-card]').length === 1) row = li;
     }
-    return Number(row.querySelector('.es-dl-q, .es-ed-gn')?.textContent.match(/\d+/)?.[0] ?? 1);
+    return Number(row.querySelector(COPIES)?.textContent.match(/\d+/)?.[0] ?? 1);
   }
 
   function readCards() {
@@ -62,14 +63,15 @@
     if (!missing.length || fetching || Date.now() < retryAt) return;
     fetching = true;
     try {
-      const res = await fetch('/api/public/v1/cards/batch?' + missing.map((n) => 'name=' + encodeURIComponent(n)).join('&'), { credentials: 'omit' });
+      const res = await fetch('/api/public/v1/cards/batch?' + missing.map((n) => 'name=' + encodeURIComponent(n)).join('&'), { credentials: 'omit', signal: AbortSignal.timeout(10000) });
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      for (const { name, card } of (await res.json()).cards) if (card) meta.set(name, card);
+      for (const { name, card } of (await res.json()).cards) if (card) meta.set(name, { cmc: 0, typeLine: '', colors: [], colorIdentity: [], ...card });
       for (const n of missing) if (!meta.has(n)) unknown.set(n, Date.now() + 30000);
     } catch (_) {
       retryAt = Date.now() + 30000;
     } finally {
       fetching = false;
+      setTimeout(tick);
     }
   }
 
@@ -135,7 +137,16 @@
     }
     if (s.unknown) info.append(el('p', 'ul-note', 'No data for ' + s.unknown + ' cards.'));
     if (r.mode === 'draft') {
-      info.append(el('p', 'ul-note', why || 'Grades come from CubeCobra picks: # is the place in the MTGO Vintage cube, or the one the card would have there. They are not win rates. The order also counts your colors and the picks a card works with (+).'));
+      info.append(el('p', 'ul-note', why || '% is how often the card wins when drawn, on Arena. In cubes the grade also counts the place in the MTGO Vintage cube; ~# marks a card with that place only. The order also counts your colors and the picks a card works with (+).'));
+    }
+    if (grades) {
+      const credit = el('p', 'ul-note', 'Win rates from ');
+      const link = el('a', '', '17Lands');
+      link.href = 'https://www.17lands.com/public_datasets';
+      link.target = '_blank';
+      link.rel = 'noreferrer';
+      credit.append(link);
+      info.append(credit);
     }
     if (grades) {
       const list = el('ol', 'ul-best');
@@ -143,7 +154,7 @@
         const li = el('li', c.off ? 'ul-off' : '');
         const badge = el('b', 'ul-grade', c.grade);
         badge.dataset.ulGrade = c.grade[0];
-        const why = c.splash ? 'splash' : c.off ? 'other color' : c.fits.length ? 'fits ' + c.fits.length : c.both ? 'both colors' : c.rank ? '#' + c.rank : '';
+        const why = c.splash ? 'splash' : c.off ? 'other color' : c.fits.length ? 'fits ' + c.fits.length : c.both ? 'both colors' : c.note;
         const note = el('small', '', why);
         if (!c.off && c.fits.length) li.title = 'Works with ' + c.fits.join(', ');
         li.append(badge, el('span', '', c.name), note);
@@ -153,12 +164,26 @@
     }
   }
 
-  // Grades show only when no other person is at the table (bots, or players who left): Endstep's terms forbid tools that give an
-  // unfair advantage. If the seats cannot be read, they stay off.
+  // Grades show only when no other person is, or was, at the table: Endstep's terms forbid tools that give an unfair advantage.
+  // If the seats cannot be read, they stay off. A quiet seat is a bot, or a player who left if it has the avatar for that.
   function onlyBots() {
     const others = [...document.querySelectorAll('.es-dr-rs:not(.es-dr-me)')];
-    return others.length > 0 && others.every((n) => n.classList.contains('es-dr-quiet'));
+    return others.length > 0 && others.every((n) => n.classList.contains('es-dr-quiet') && !n.querySelector('.es-dr-leftav'));
   }
+
+  // Remembers the last drafts: the picks, and if there were ever other people at the table. Returns the latter for this one.
+  const drafts = () => JSON.parse(localStorage.getItem('ul-drafts') ?? '[]');
+  function rememberTable(picks) {
+    if (!document.querySelector('.es-dr-rs:not(.es-dr-me)')) return true;
+    const path = location.pathname;
+    const all = drafts();
+    const people = !onlyBots() || all.some((d) => d.path === path && d.people);
+    const next = JSON.stringify([...all.filter((d) => d.path !== path), { path, people, picks }].slice(-10));
+    if (next !== JSON.stringify(all)) localStorage.setItem('ul-drafts', next);
+    return people;
+  }
+
+  const rateFor = (names) => U.rater(names, globalThis.UpkeepExtraWinRates, globalThis.UpkeepExtraRank);
 
   const packCards = () => [...document.querySelectorAll('.es-dr-pk[data-es-pk]')];
   const nameOf = (card) => card.getAttribute('aria-label') ?? '';
@@ -168,15 +193,31 @@
     const best = grades?.cards[0]?.name;
     for (const card of packCards()) {
       const c = byName.get(nameOf(card));
-      if (!c?.rank) {
+      if (!c?.note) {
         for (const k of ['ulBadge', 'ulGrade', 'ulBest', 'ulOff']) delete card.dataset[k];
         continue;
       }
-      card.dataset.ulBadge = c.grade + '  #' + c.rank + (c.fits.length ? '  +' + c.fits.length : '');
+      card.dataset.ulBadge = c.grade + '  ' + c.note + (c.fits.length ? '  +' + c.fits.length : '');
       card.dataset.ulGrade = c.grade[0];
       card.toggleAttribute('data-ul-best', c.name === best);
       card.toggleAttribute('data-ul-off', c.off);
     }
+  }
+
+  // Grades wait until the pack and the picks have stopped changing and the data of all their cards is here, then stay the same
+  // for that pack, so that they do not change under your eyes. After a network error they do without the data.
+  let lastCards = '';
+  let decided = null;
+  function decide(pack, picks, rate) {
+    const key = JSON.stringify([pack, picks]);
+    if (key !== lastCards) {
+      lastCards = key;
+      decided = null;
+      setTimeout(tick, 200);
+    } else if (!decided && (Date.now() < retryAt || [...pack, ...picks].every((n) => meta.has(n) || unknown.has(n)))) {
+      decided = U.packGrades(pack, picks, rate, meta);
+    }
+    return decided;
   }
 
   function tick() {
@@ -188,14 +229,18 @@
       return;
     }
     if (!panel.isConnected) document.body.append(panel);
-    const pack = r.mode === 'draft' ? packCards().map(nameOf) : [];
-    loadMeta([...r.cards.map((c) => c.name), ...pack]);
-    const ranks = globalThis.UpkeepExtraRank;
-    const known = pack.filter((n) => ranks[U.frontName(n)]).length;
-    const why = r.mode !== 'draft' ? ''
-      : !onlyBots() ? 'Grades off: there are other people at the table.'
+    // Sorted, because the page can show the same cards in another order.
+    const pack = r.mode === 'draft' ? packCards().map(nameOf).sort() : [];
+    const picks = r.cards.flatMap((c) => Array(c.count).fill(c.name)).sort();
+    loadMeta([...picks, ...pack]);
+    const rate = rateFor([...picks, ...pack]);
+    const people = r.mode === 'draft' && rememberTable(picks);
+    const known = pack.filter((n) => rate(n) || U.isBasic(n)).length;
+    const off = r.mode !== 'draft' ? ''
+      : people ? 'Grades off: there are, or were, other people at the table.'
       : known < pack.length / 2 ? 'Grades off: too few of these cards have a grade.' : '';
-    const grades = pack.length && !why ? U.packGrades(pack, r.cards.map((c) => c.name), ranks, meta) : null;
+    const grades = pack.length && !off ? decide(pack, picks, rate) : null;
+    const why = off || (pack.length && !grades ? 'Reading the pack...' : '');
     markPack(grades);
     const sig = JSON.stringify([r, grades, why, open, meta.size]);
     if (sig !== lastSig) {
