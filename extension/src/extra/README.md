@@ -12,5 +12,6 @@ to drop one, delete its files, its lines in the manifest and `popup.html`, and t
 | Feature | Files | Settings | Edits to existing files |
 |---|---|---|---|
 | Shared base | `core.js`, `core.content.js`, `core.popup.js` | | |
+| Even battlefield split | `half-split.js` | `half` | `#ul-half` |
 
 `#ul-...` are the entries in `popup.html`. Settings are stored in `ul_config` (`chrome.storage.local`).
