@@ -24,6 +24,7 @@ to drop one, delete its files, its lines in the manifest and `popup.html`, and t
 | Flat decision buttons | `flat-buttons.css` | | |
 | Focus ring of number fields (X) no longer cut off | | | `upkeep.css`: padding of `.pk-frame-body` |
 | Ability text no longer hidden on hover (planeswalkers) | | | `upkeep.css`: `.pk-row-hit:hover` in menus |
+| End-of-match backdrop no longer styled as a window | | | `upkeep.css`: `.match-record-scrim` left out of the dialog rule |
 | Game log export | `game-log.js`, `game-log.content.js`, `game-log.popup.js` | | `#ul-status`, `#ul-save-log` |
 | Draft and deck helper | `deck-helper.js`, `deck-helper.content.js`, `deck-helper.css`, `rank.js` | `helper` | `#ul-helper` |
 
