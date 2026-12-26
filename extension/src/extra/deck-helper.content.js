@@ -24,7 +24,17 @@
       for (const el of document.querySelectorAll('[data-es-card^="land:"]')) {
         const li = el.closest('li');
         const count = Number(li?.querySelector('input')?.value ?? li?.textContent.match(/\d+/)?.[0] ?? 0);
-        if (count) seen.set(el.dataset.esCard, { name: el.dataset.esCard.slice(5), count, part: 'main', basic: true });
+        const name = el.dataset.esCard.slice(5);
+        // The board shows the lands added here too: only the copies beyond them come from the pool.
+        let added = count;
+        for (const [key, c] of seen) {
+          if (c.name !== name || c.part !== 'main') continue;
+          const both = Math.min(added, c.count);
+          added -= both;
+          c.count -= both;
+          if (!c.count) seen.delete(key);
+        }
+        if (count) seen.set(el.dataset.esCard, { name, count, part: 'main', basic: true });
       }
       const cards = [...seen.values()];
       const expected = Number(document.querySelector('.es-bd-count b')?.textContent);
