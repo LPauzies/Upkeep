@@ -4,6 +4,7 @@
   "short_name": "Upkeep",
   "version": "1.0.0",
   "description": "Client UI Extension for endstep",
+  "minimum_chrome_version": "120",
   "homepage_url": "https://github.com/LPauzies/Upkeep",
   "permissions": ["storage"],
   "host_permissions": ["https://endstep.cc/*"],
@@ -44,10 +45,18 @@
       "matches": ["https://endstep.cc/*"],
       "js": [
         "src/extra/core.js",
+        "src/extra/corners.js",
         "src/extra/half-split.js",
         "src/extra/core.content.js"
       ],
       "run_at": "document_start"
+    },
+    {
+      "matches": ["https://endstep.cc/*"],
+      "css": [
+        "src/extra/corners.css"
+      ],
+      "run_at": "document_idle"
     }
   ]
 }

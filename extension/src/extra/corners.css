@@ -1,0 +1,16 @@
+/* Rounded corners on surfaces that neither Endstep nor Upkeep rounds: end-of-match screen, zone panels, log, stack. */
+html[data-ul-round] :is(.match-record, .wr-zone-panel, [data-gamelog-panel], [data-upkeep-panel="stack"], .commander-slot--empty, .commander-slot--filled, .report-recording-review, [data-testid="board-menu-popup"], .wr-leaf[data-leaf="logArea"], .wr-leaf[data-leaf="logArea"] > [data-log-area], [data-log-area] > [data-testid="log-area"]) {
+  border-radius: var(--ul-radius, 8px);
+}
+html[data-ul-round] :is(.wr-zone-panel, [data-gamelog-panel]) > :is(.wr-zone-header, [data-gamelog-titlebar]):first-child {
+  border-radius: calc(var(--ul-radius, 8px) - 1px) calc(var(--ul-radius, 8px) - 1px) 0 0;
+}
+html[data-ul-round] :is(.match-record__btn, .wr-tally-cell, .upkeep-phud-phase, .upkeep-phud-clock, .upkeep-gy-delirium) {
+  border-radius: 6px;
+}
+html[data-ul-round] :is(.match-record__hotkey, .pk-tick) {
+  border-radius: 3px;
+}
+html[data-ul-round] [data-log-area] > [data-testid="log-area"] {
+  overflow: clip; /* the title bar follows the rounded corners */
+}
