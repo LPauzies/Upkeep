@@ -52,6 +52,7 @@
         "src/extra/font.js",
         "src/extra/half-split.js",
         "src/extra/embers.js",
+        "src/extra/blacks.js",
         "src/extra/core.content.js"
       ],
       "run_at": "document_start"
@@ -64,7 +65,8 @@
       ],
       "js": [
         "src/extra/scans.content.js",
-        "src/extra/card-corners.content.js"
+        "src/extra/card-corners.content.js",
+        "src/extra/blacks.content.js"
       ],
       "run_at": "document_idle"
     }
