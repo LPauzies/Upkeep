@@ -73,6 +73,7 @@
       "css": [
         "src/extra/corners.css",
         "src/extra/card-corners.css",
+        "src/extra/flat-buttons.css",
         "src/extra/deck-helper.css"
       ],
       "js": [

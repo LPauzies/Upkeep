@@ -21,6 +21,7 @@ to drop one, delete its files, its lines in the manifest and `popup.html`, and t
 | Menu embers switch | `embers.js` | `embers` | `#ul-embers` |
 | Pure blacks on scans | `blacks.js`, `blacks.content.js`, `scans.content.js` | `blacks` | `#ul-blacks` |
 | Clean card corners: one radius for every card, white specks of Alpha/Beta scans covered | `card-corners.js`, `card-corners.css`, `card-corners.content.js`, `scans.content.js` | `trim` | `#ul-trim` |
+| Flat decision buttons | `flat-buttons.css` | | |
 | Game log export | `game-log.js`, `game-log.content.js`, `game-log.popup.js` | | `#ul-status`, `#ul-save-log` |
 | Draft and deck helper | `deck-helper.js`, `deck-helper.content.js`, `deck-helper.css`, `rank.js` | `helper` | `#ul-helper` |
 

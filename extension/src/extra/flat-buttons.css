@@ -1,0 +1,10 @@
+/* Decision buttons in a match: flat colors instead of Upkeep's gradient. Same selectors as upkeep.css, loaded later. */
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row[data-emphasis="primary"]:not([data-picked]) {
+  background: color-mix(in srgb, var(--upkeep-gold) 12%, var(--upkeep-btn-bg)) !important;
+}
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] .pk-row[data-emphasis="primary"]:not([data-at-cap]):has(> .pk-row-hit:hover) {
+  background: color-mix(in srgb, var(--upkeep-gold) 18%, var(--upkeep-btn-bg-hover)) !important;
+}
+html[data-upkeep-active="true"] .pk-frame[data-zone="decision-surface"] button.pk-pass:not([disabled]) {
+  background: var(--upkeep-btn-bg) !important;
+}
