@@ -194,6 +194,21 @@
               <option value="custom" hidden>Custom</option>
             </select>
           </label>
+          <label class="select-row" for="ul-font">
+            <span>Font</span>
+            <select id="ul-font" class="select-input">
+              <option value="">Default</option>
+              <option>Inter</option>
+              <option>EB Garamond</option>
+              <option>Spectral</option>
+              <option>IBM Plex Mono</option>
+              <option value="other">Other…</option>
+            </select>
+          </label>
+          <label class="select-row" id="ul-font-row" for="ul-font-name" hidden>
+            <span>Installed font</span>
+            <input type="text" id="ul-font-name" class="select-input" maxlength="60" spellcheck="false" />
+          </label>
           <label class="select-row" for="select-gy-layout">
             <span>Graveyard</span>
             <select id="select-gy-layout" class="select-input">
@@ -432,8 +447,10 @@
     <script src="../extra/card-corners.js"></script>
     <script src="../extra/colorblind.js"></script>
     <script src="../extra/themes.js"></script>
+    <script src="../extra/font.js"></script>
     <script src="../extra/half-split.js"></script>
     <script src="../extra/core.popup.js"></script>
     <script src="../extra/themes.popup.js"></script>
+    <script src="../extra/font.popup.js"></script>
   </body>
 </html>
