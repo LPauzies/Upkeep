@@ -161,6 +161,8 @@
     windowPersistence: structuredClone(DEFAULT_WINDOW_PERSISTENCE),
   };
   const swatchRefs = new Map();
+  const extraFields = new Map(); // colors registered by extra/themes.popup.js
+  let themedColors = () => ({}); // colors the app theme gives to fields the user has not changed
   let activeColorKey = null;
   let editorHsv = { h: 0, s: 0.5, v: 0.5 };
   let activeTab = 'settings';
@@ -336,10 +338,19 @@
     }
   }
 
+  function shownColor(key) {
+    return (
+      extraFields.get(key)?.get() ??
+      themedColors(current)[key] ??
+      sanitizeHex(current.colors?.[key], getActivePresetPalette()[key])
+    );
+  }
+
   function applyColorValue(key, hex, syncHexField) {
-    const fallbackPalette = getActivePresetPalette();
-    const clean = sanitizeHex(hex, fallbackPalette[key] || COLOR_PRESETS.none[key]);
-    current.colors = { ...current.colors, [key]: clean };
+    const extra = extraFields.get(key);
+    const clean = sanitizeHex(hex, shownColor(key));
+    if (extra) extra.set(clean);
+    else current.colors = { ...current.colors, [key]: clean };
     const ref = swatchRefs.get(key);
     if (ref) {
       ref.swatch.style.backgroundColor = clean;
@@ -348,7 +359,7 @@
     if (activeColorKey === key) {
       syncEditorVisuals(syncHexField !== false);
     }
-    save();
+    if (!extra) save();
   }
 
   function closeColorEditor() {
@@ -367,7 +378,7 @@
       return;
     }
 
-    const field = QUICK_COLOR_FIELDS.find((f) => f.key === key);
+    const field = extraFields.get(key) || QUICK_COLOR_FIELDS.find((f) => f.key === key);
     const editor = document.getElementById('popup-color-editor');
     const titleEl = document.getElementById('color-editor-title');
     const swatchesEl = document.getElementById('color-editor-swatches');
@@ -375,9 +386,9 @@
     if (!field || !editor) return;
 
     activeColorKey = key;
-    const fallbackPalette = getActivePresetPalette();
-    const hex = sanitizeHex(current.colors?.[key], fallbackPalette[key]);
+    const hex = shownColor(key);
     editorHsv = hexToHsv(hex);
+    swatchRefs.get(key).button.parentElement.after(editor);
 
     if (titleEl) titleEl.textContent = field.title;
 
@@ -412,17 +423,18 @@
     editor.scrollIntoView({ block: 'nearest' });
   }
 
-  function syncColorGridUi() {
-    const fallbackPalette = getActivePresetPalette();
-    QUICK_COLOR_FIELDS.forEach(({ key }) => {
-      const ref = swatchRefs.get(key);
-      if (!ref) return;
-      const hex = sanitizeHex(current.colors?.[key], fallbackPalette[key]);
-      ref.swatch.style.backgroundColor = hex;
-      ref.hexLabel.textContent = hex.toUpperCase();
+  function paintChips() {
+    swatchRefs.forEach(({ swatch, hexLabel }, key) => {
+      const hex = shownColor(key);
+      swatch.style.backgroundColor = hex;
+      hexLabel.textContent = hex.toUpperCase();
     });
+  }
+
+  function syncColorGridUi() {
+    paintChips();
     if (activeColorKey) {
-      const hex = sanitizeHex(current.colors?.[activeColorKey], fallbackPalette[activeColorKey]);
+      const hex = shownColor(activeColorKey);
       editorHsv = hexToHsv(hex);
       const hexInput = document.getElementById('color-editor-hex');
       if (hexInput) hexInput.value = hex.toUpperCase();
@@ -436,7 +448,7 @@
     while (grid.firstChild) grid.removeChild(grid.firstChild);
     swatchRefs.clear();
 
-    QUICK_COLOR_FIELDS.forEach(({ key, label, title }) => {
+    const addChip = (grid, { key, label, title }) => {
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'color-chip';
@@ -466,7 +478,10 @@
       grid.appendChild(chip);
 
       swatchRefs.set(key, { button: chip, swatch, hexLabel: hexEl });
-    });
+    };
+    QUICK_COLOR_FIELDS.forEach((field) => addChip(grid, field));
+    extraFields.forEach((field) => field.grid.replaceChildren());
+    extraFields.forEach((field) => addChip(field.grid, field));
 
     syncColorGridUi();
   }
@@ -540,19 +555,20 @@
       });
       hexInput.addEventListener('blur', () => {
         if (!activeColorKey) return;
-        const fallbackPalette = getActivePresetPalette();
-        const safe = sanitizeHex(current.colors?.[activeColorKey], fallbackPalette[activeColorKey]);
-        hexInput.value = safe.toUpperCase();
+        hexInput.value = shownColor(activeColorKey).toUpperCase();
       });
     }
 
     resetBtn?.addEventListener('click', () => {
       if (!activeColorKey) return;
       const fallbackPalette = getActivePresetPalette();
+      const extra = extraFields.get(activeColorKey);
+      if (extra) return extra.reset();
       const defHex = fallbackPalette[activeColorKey];
       editorHsv = hexToHsv(defHex);
       if (hexInput) hexInput.value = defHex.toUpperCase();
       applyColorValue(activeColorKey, defHex, true);
+      syncColorGridUi();
     });
 
     closeBtn?.addEventListener('click', closeColorEditor);
@@ -1350,6 +1366,14 @@
       extApi?.runtime?.openOptionsPage?.();
     });
   }
+
+  // extra/themes.popup.js registers its colors here and shares this editor.
+  globalThis.UpkeepPopupColors = {
+    add: (field) => extraFields.set(field.key, field),
+    themeWith: (fn) => (themedColors = fn),
+    paint: paintChips,
+    sync: () => (swatchRefs.size === QUICK_COLOR_FIELDS.length + extraFields.size ? syncColorGridUi() : renderColorGrid()),
+  };
 
   init();
 })();

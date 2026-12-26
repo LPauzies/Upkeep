@@ -13,6 +13,7 @@ to drop one, delete its files, its lines in the manifest and `popup.html`, and t
 |---|---|---|---|
 | Shared base | `core.js`, `core.content.js`, `core.popup.js` | | |
 | Rounded corners | `corners.js`, `corners.css` | `round` | `upkeep.css`: `border-radius` rules using `data-ul-round` or `--ul-radius`; `#ul-round` |
+| App themes | `themes.js`, `themes.popup.js` | `site`, `colors` | `upkeep.css`: fixed golds and text colors turned into tokens, `--ul-bf-deep`, `--ul-ds-tertiary`; `popup.js`: `extraFields`, `UpkeepPopupColors`, `shownColor`, `paintChips`, reset button; `popup.css`: `.select-row[hidden]`; `#ul-preset`, `#ul-site-colors`, `#ul-colors`, `#ul-reset-site`, `#ul-reset-colors`, hidden `#select-theme` |
 | Even battlefield split | `half-split.js` | `half` | `#ul-half` |
 | Clean card corners: one radius for every card, white specks of Alpha/Beta scans covered | `card-corners.js`, `card-corners.css`, `card-corners.content.js`, `scans.content.js` | `trim` | `#ul-trim` |
 

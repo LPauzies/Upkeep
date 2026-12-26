@@ -186,6 +186,14 @@
             <span>Clean card corners</span>
             <input type="checkbox" id="ul-trim" />
           </label>
+          <label class="select-row" for="ul-preset" title="Colors of the whole app: menus, draft, decks, matches and right-click menus">
+            <span>App theme</span>
+            <select id="ul-preset" class="select-input">
+              <option value="endstep">Endstep (original)</option>
+              <option value="mixed">Endstep + Upkeep</option>
+              <option value="custom" hidden>Custom</option>
+            </select>
+          </label>
           <label class="select-row" for="select-gy-layout">
             <span>Graveyard</span>
             <select id="select-gy-layout" class="select-input">
@@ -209,7 +217,7 @@
               <option value="high-contrast">High Contrast</option>
             </select>
           </label>
-          <label class="select-row" for="select-theme" title="Interface colors and fonts: Upkeep's own, or Endstep's native ones">
+          <label class="select-row" for="select-theme" hidden title="Interface colors and fonts: Upkeep's own, or Endstep's native ones">
             <span>Theme</span>
             <select id="select-theme" class="select-input">
               <option value="upkeep">Upkeep (Slate &amp; Gold)</option>
@@ -225,6 +233,19 @@
           </label>
         </div>
       </div>
+
+      <div class="divider"></div>
+      <div class="section-head">
+        <div class="section-label">App Theme Colors</div>
+        <button type="button" id="ul-reset-site" class="btn-inline" aria-label="Reset app theme colors">Reset</button>
+      </div>
+      <div id="ul-site-colors" class="colors-grid"></div>
+      <div class="divider"></div>
+      <div class="section-head">
+        <div class="section-label">Match Area Colors</div>
+        <button type="button" id="ul-reset-colors" class="btn-inline" aria-label="Reset match area colors">Reset</button>
+      </div>
+      <div id="ul-colors" class="colors-grid"></div>
 
       <div class="divider"></div>
       <div class="section-head">
@@ -409,7 +430,9 @@
     <script src="../extra/core.js"></script>
     <script src="../extra/corners.js"></script>
     <script src="../extra/card-corners.js"></script>
+    <script src="../extra/themes.js"></script>
     <script src="../extra/half-split.js"></script>
     <script src="../extra/core.popup.js"></script>
+    <script src="../extra/themes.popup.js"></script>
   </body>
 </html>
