@@ -20,7 +20,7 @@
     if (build) {
       for (const el of build.querySelectorAll('[data-es-card^="main:"], [data-es-card^="sideboard:"]')) {
         const [zone, ...rest] = el.dataset.esCard.split(':');
-        seen.set(el.dataset.esCard, { name: rest.slice(0, -1).join(':'), count: countOf(el), part: zone === 'main' ? 'main' : 'side' });
+        seen.set(el.dataset.esCard, { name: rest.slice(0, -1).join(':'), count: countOf(el), part: zone === 'main' ? 'main' : 'side', key: el.dataset.esCard });
       }
       for (const el of document.querySelectorAll('[data-es-card^="land:"]')) {
         const li = el.closest('li');
@@ -139,7 +139,7 @@
     if (r.mode === 'draft') {
       info.append(el('p', 'ul-note', why || '% is how often the card wins when drawn, on Arena. In cubes the grade also counts the place in the MTGO Vintage cube; ~# marks a card with that place only. The order also counts your colors and the picks a card works with (+).'));
     }
-    if (grades) {
+    if (grades || r.mode === 'build') {
       const credit = el('p', 'ul-note', 'Win rates from ');
       const link = el('a', '', '17Lands');
       link.href = 'https://www.17lands.com/public_datasets';
@@ -181,6 +181,13 @@
     const next = JSON.stringify([...all.filter((d) => d.path !== path), { path, people, picks }].slice(-10));
     if (next !== JSON.stringify(all)) localStorage.setItem('ul-drafts', next);
     return people;
+  }
+  // Who was at the table where this pool was drafted: 'bots', 'people' or 'unknown'. The build page cannot see the seats.
+  function tableOf(cards) {
+    const names = new Set(cards.map((c) => c.name));
+    const size = cards.reduce((n, c) => n + (c.basic ? 0 : c.count), 0);
+    const found = drafts().filter((d) => d.picks.length * 2 > size && d.picks.every((n) => names.has(n)));
+    return !found.length ? 'unknown' : found.some((d) => d.people) ? 'people' : 'bots';
   }
 
   const rateFor = (names) => U.rater(names, globalThis.UpkeepExtraWinRates, globalThis.UpkeepExtraRank);
@@ -247,7 +254,9 @@
       lastSig = sig;
       render(r, grades, why);
     }
+    U.helper.onTick?.(r);
   }
 
+  U.helper = { readCards, meta, el, body, info, rateFor, tableOf }; // for deck-builder.content.js, which adds onTick
   setInterval(tick, 1000);
 })();

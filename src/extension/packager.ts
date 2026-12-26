@@ -22,7 +22,7 @@ import {
 } from './templates';
 import type { UpkeepConfig } from './types';
 
-const extraSources = import.meta.glob<string>('../../extension/src/extra/*.{js,css}', {
+const extraSources = import.meta.glob<string>(['../../extension/src/extra/*.{js,css}', '../../extension/src/extra/THIRD-PARTY.md'], {
   query: '?raw',
   import: 'default',
   eager: true,

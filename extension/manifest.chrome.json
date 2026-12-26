@@ -54,6 +54,7 @@
         "src/extra/embers.js",
         "src/extra/blacks.js",
         "src/extra/deck-helper.js",
+        "src/extra/deck-builder.js",
         "src/extra/game-log.js",
         "src/extra/core.content.js"
       ],
@@ -74,7 +75,8 @@
         "src/extra/game-log.content.js",
         "src/extra/rank.js",
         "src/extra/winrates.js",
-        "src/extra/deck-helper.content.js"
+        "src/extra/deck-helper.content.js",
+        "src/extra/deck-builder.content.js"
       ],
       "run_at": "document_idle"
     }

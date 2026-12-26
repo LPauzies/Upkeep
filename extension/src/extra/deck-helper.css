@@ -19,6 +19,8 @@
 .ul-toggle { width: 100%; border: 0; background: none; text-align: left; font-weight: 600 !important; }
 .ul-copy { width: 100%; margin: 6px 0; padding: 6px; border: 1px solid var(--es-gold, #c9a45c); background: var(--es-raise-hi, #232d40); }
 .ul-panel a { color: inherit; text-decoration: underline; }
+.ul-list { width: 100%; box-sizing: border-box; padding: 6px; border: 1px solid var(--es-line-strong, rgba(244, 246, 250, 0.18)); border-radius: 6px; background: var(--es-raise-hi, #232d40); color: inherit; font: inherit; resize: vertical; }
+.ul-panel [hidden] { display: none; }
 .ul-head { font-weight: 600; }
 .ul-note { color: var(--es-muted, #bcc5d4); }
 .ul-warn { color: #ffb454; }

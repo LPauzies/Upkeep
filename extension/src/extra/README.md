@@ -27,11 +27,12 @@ to drop one, delete its files, its lines in the manifest and `popup.html`, and t
 | End-of-match backdrop no longer styled as a window | | | `upkeep.css`: `.match-record-scrim` left out of the dialog rule |
 | Game log export | `game-log.js`, `game-log.content.js`, `game-log.popup.js` | | `#ul-status`, `#ul-save-log` |
 | Draft and deck helper | `deck-helper.js`, `deck-helper.content.js`, `deck-helper.css`, `rank.js`, `winrates.js` (made by `scripts/winrates.py`) | `helper` | `#ul-helper` |
+| Deck builder: suggests three decks after a bot draft, applies a pasted list | `deck-builder.js`, `deck-builder.content.js`; needs the helper above | `helper` | |
 
 `scans.content.js` reads the card pictures for both corners and blacks, and loads before them: delete it only when removing both.
 
 Themes and font share `.select-row[hidden]` in `popup.css`: remove it only with both.
 
-Sources of the bundled data: `THIRD-PARTY.md`.
+Sources and licenses of the bundled data and of the deck builder: `THIRD-PARTY.md`.
 
 `#ul-...` are the entries in `popup.html`. Settings are stored in `ul_config` (`chrome.storage.local`).
