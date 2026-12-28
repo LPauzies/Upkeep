@@ -806,9 +806,66 @@
       floatingPriorityHud: Boolean(saved.floatingPriorityHud),
       colors: mergedColors,
       windowPersistence: mergeWindowPersistence(saved.windowPersistence),
-      shortcuts: { ...DEFAULT_CONFIG.shortcuts, ...(saved.shortcuts || {}) },
+      shortcuts: mergeShortcuts(saved.shortcuts),
       selectors: mergeSelectors(saved.selectors),
     };
+  }
+
+  function normalizeShortcutBinding(raw) {
+    if (typeof raw !== 'string') return '';
+    const trimmed = raw.trim().toLowerCase();
+    if (!trimmed) return '';
+    const rawParts = trimmed === '+' ? ['+'] : trimmed.split('+');
+    const mods = { ctrl: false, alt: false, shift: false, meta: false };
+    let key = '';
+    for (let i = 0; i < rawParts.length; i += 1) {
+      const part = rawParts[i].trim();
+      if (!part) {
+        if (i === rawParts.length - 1 && trimmed.endsWith('++')) key = '+';
+        continue;
+      }
+      if (part === 'ctrl' || part === 'control') mods.ctrl = true;
+      else if (part === 'alt' || part === 'opt' || part === 'option') mods.alt = true;
+      else if (part === 'shift') mods.shift = true;
+      else if (part === 'meta' || part === 'cmd' || part === 'command' || part === 'super') mods.meta = true;
+      else key = part === ' ' ? 'space' : part;
+    }
+    if (!key) return '';
+    if (
+      key === 'control' ||
+      key === 'shift' ||
+      key === 'alt' ||
+      key === 'meta' ||
+      key === 'altgraph' ||
+      key === 'escape' ||
+      key === 'esc' ||
+      key === 'backspace' ||
+      key === 'delete' ||
+      key === 'dead' ||
+      key === 'unidentified' ||
+      key === 'process'
+    ) {
+      return '';
+    }
+    const ordered = [];
+    if (mods.ctrl) ordered.push('ctrl');
+    if (mods.alt) ordered.push('alt');
+    if (mods.shift && (/^[a-z0-9]$/.test(key) || key.length > 1)) ordered.push('shift');
+    if (mods.meta) ordered.push('meta');
+    ordered.push(key);
+    return ordered.join('+');
+  }
+
+  function mergeShortcuts(raw) {
+    const out = { ...DEFAULT_CONFIG.shortcuts };
+    if (!raw || typeof raw !== 'object') return out;
+    ['toggleTheme', 'toggleGraveyard', 'toggleLogs'].forEach((k) => {
+      if (typeof raw[k] === 'string') {
+        const trimmed = raw[k].trim();
+        out[k] = trimmed === '' ? '' : normalizeShortcutBinding(trimmed) || DEFAULT_CONFIG.shortcuts[k];
+      }
+    });
+    return out;
   }
 
   function normalizeLayoutsStore(raw) {
@@ -5550,25 +5607,124 @@
     attachResizeObserver();
   }
 
+  function extractNormalizedEventKey(e) {
+    const code = String(e.code || '');
+    const rawKey = String(e.key || '');
+    if (/^Key([A-Z])$/.test(code) && (e.altKey || rawKey.length !== 1 || rawKey.charCodeAt(0) > 127)) {
+      return code.slice(3).toLowerCase();
+    }
+    if (/^Digit([0-9])$/.test(code) && (e.altKey || rawKey.length !== 1 || !/^[0-9]$/.test(rawKey))) {
+      return code.slice(5);
+    }
+    if (rawKey === ' ') return 'space';
+    return rawKey.toLowerCase();
+  }
+
+  function matchesShortcutBinding(e, rawBinding) {
+    const binding = normalizeShortcutBinding(rawBinding);
+    if (!binding) return false;
+    const parts = binding === '+' ? ['+'] : binding.split('+');
+    let wantCtrl = false;
+    let wantAlt = false;
+    let wantShift = false;
+    let wantMeta = false;
+    let wantKey = '';
+    for (let i = 0; i < parts.length; i += 1) {
+      const p = parts[i];
+      if (p === '' && i === parts.length - 1 && binding.endsWith('++')) {
+        wantKey = '+';
+      } else if (p === 'ctrl') wantCtrl = true;
+      else if (p === 'alt') wantAlt = true;
+      else if (p === 'shift') wantShift = true;
+      else if (p === 'meta') wantMeta = true;
+      else wantKey = p;
+    }
+    if (!wantKey) return false;
+    if (Boolean(e.ctrlKey) !== wantCtrl) return false;
+    if (Boolean(e.altKey) !== wantAlt) return false;
+    if (Boolean(e.metaKey) !== wantMeta) return false;
+    const isAlphaNumOrNamed = /^[a-z0-9]$/.test(wantKey) || wantKey.length > 1;
+    if (isAlphaNumOrNamed && Boolean(e.shiftKey) !== wantShift) return false;
+    const evKey = extractNormalizedEventKey(e);
+    return evKey === wantKey;
+  }
+
+  function isEndstepClaimingBareKey(e, binding) {
+    const norm = normalizeShortcutBinding(binding);
+    if (!norm || norm.includes('+')) return false;
+    if (e.defaultPrevented) return true;
+
+    const promptContainers = document.querySelectorAll(
+      '[data-zone="decision-surface"]:not([data-state="waiting"]):not([data-state="idle"]):not([role="status"]), .at-card, .pk-frame, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]'
+    );
+    const isWubrgLetter = norm === 'w' || norm === 'u' || norm === 'b' || norm === 'r' || norm === 'g';
+
+    for (const container of promptContainers) {
+      if (container.closest('#upkeep-graveyards-dock, #upkeep-priority-hud, #upkeep-tooltip')) continue;
+      const rect = container.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) continue;
+
+      // 1. Explicit Endstep keycap / hotkey badges inside the active prompt
+      const keycaps = container.querySelectorAll('[data-testid="kcap"], kbd, .pk-key, [data-hotkey]');
+      for (const cap of keycaps) {
+        const capRect = cap.getBoundingClientRect();
+        if (capRect.width <= 0 || capRect.height <= 0) continue;
+        const capText = (cap.getAttribute('data-hotkey') || cap.textContent || '').trim().toLowerCase();
+        if (capText === norm) return true;
+      }
+
+      // 2. Native WUBRG mana-color chooser prompt (e.g. Bonder's Ornament, Birds of Paradise, City of Brass)
+      if (isWubrgLetter) {
+        const text = (container.textContent || '').toLowerCase();
+        if (
+          /\b(choose\s+(a\s+)?color|add\s+one\s+mana|mana\s+of\s+any\s+color|select\s+(a\s+)?color|mana\s+color)\b/.test(
+            text
+          )
+        ) {
+          return true;
+        }
+        let colorButtons = 0;
+        const buttons = container.querySelectorAll('button');
+        for (const btn of buttons) {
+          const label = `${btn.getAttribute('aria-label') || ''} ${btn.textContent || ''}`.trim().toLowerCase();
+          if (/^(white|blue|black|red|green|w|u|b|r|g|\{[wubrg]\})$/i.test(label) || /\b(white|blue|black|red|green)\b/.test(label)) {
+            colorButtons += 1;
+            if (colorButtons >= 2) return true;
+          }
+        }
+      }
+    }
+
+    return false;
+  }
+
   function setupShortcuts() {
     window.addEventListener('keydown', (e) => {
       if (!isGameRoute()) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.repeat) return;
       const tag = (e.target?.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
 
-      const key = e.key.toLowerCase();
-      if (key === (config.shortcuts?.toggleTheme || 'u').toLowerCase()) {
+      const shortcuts = config.shortcuts || DEFAULT_CONFIG.shortcuts;
+      const themeBinding = typeof shortcuts.toggleTheme === 'string' ? shortcuts.toggleTheme : DEFAULT_CONFIG.shortcuts.toggleTheme;
+      const gyBinding = typeof shortcuts.toggleGraveyard === 'string' ? shortcuts.toggleGraveyard : DEFAULT_CONFIG.shortcuts.toggleGraveyard;
+      const logsBinding = typeof shortcuts.toggleLogs === 'string' ? shortcuts.toggleLogs : DEFAULT_CONFIG.shortcuts.toggleLogs;
+
+      if (themeBinding && matchesShortcutBinding(e, themeBinding)) {
+        if (isEndstepClaimingBareKey(e, themeBinding)) return;
+        e.preventDefault();
         config.enabled = !config.enabled;
         saveConfigToStorage(config);
         scheduleSync();
-      } else if (isBlockingModalOpen()) {
-        return;
-      } else if (key === (config.shortcuts?.toggleGraveyard || 'g').toLowerCase()) {
+      } else if (gyBinding && matchesShortcutBinding(e, gyBinding)) {
+        if (isBlockingModalOpen() || isEndstepClaimingBareKey(e, gyBinding)) return;
+        e.preventDefault();
         gyVisible = !gyVisible;
         mountGraveyardsDock();
         renderGraveyardsDock();
-      } else if (key === (config.shortcuts?.toggleLogs || 'l').toLowerCase()) {
+      } else if (logsBinding && matchesShortcutBinding(e, logsBinding)) {
+        if (isBlockingModalOpen() || isEndstepClaimingBareKey(e, logsBinding)) return;
+        e.preventDefault();
         const floatingPanel = document.querySelector('[data-gamelog-panel], [data-zone="gamelog-display"]');
         const panel = floatingPanel || querySafe(config.selectors.logsPanel);
         if (panel) {

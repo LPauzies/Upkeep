@@ -9,6 +9,7 @@ import {
   sanitizeHex,
 } from './extension/defaults';
 import { downloadExtensionPackage } from './extension/packager';
+import { mergeShortcuts } from './extension/shortcuts';
 import type {
   ColorblindMode,
   UpkeepColors,
@@ -95,7 +96,7 @@ function loadInitialConfig(): UpkeepConfig {
       swapGraveyardAndLog: Boolean(parsed.swapGraveyardAndLog),
       colors: mergedColors,
       windowPersistence: mergeWindowPersistence(parsed.windowPersistence),
-      shortcuts: { ...DEFAULT_UPKEEP_CONFIG.shortcuts, ...(parsed.shortcuts || {}) },
+      shortcuts: mergeShortcuts(parsed.shortcuts),
       selectors: { ...DEFAULT_UPKEEP_CONFIG.selectors, ...(parsed.selectors || {}) },
     };
   } catch {

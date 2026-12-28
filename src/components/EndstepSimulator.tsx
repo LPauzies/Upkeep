@@ -9,6 +9,7 @@ import {
   PLAYMAT_TEXTURE_URL,
 } from '../data/mockMatch';
 import { downloadExtensionPackage } from '../extension/packager';
+import { matchesShortcutBinding } from '../extension/shortcuts';
 import type { MtgCard, UpkeepConfig } from '../extension/types';
 import { CardZoomPreview } from './CardZoomPreview';
 import { ManaCost } from './ManaCost';
@@ -1527,15 +1528,20 @@ export function EndstepSimulator({ config }: EndstepSimulatorProps) {
     };
   }, [isDragging, updateSplitFromClientX]);
 
-  // Keyboard shortcuts: U toggles mode, E/B/R toggle Auto-Pass
+  // Keyboard shortcuts: custom toggleTheme hotkey toggles mode, bare E/B/R toggle Auto-Pass
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat) return;
       const target = e.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
-      const key = e.key.toLowerCase();
-      if (key === 'u') {
+      if (matchesShortcutBinding(e, config.shortcuts.toggleTheme)) {
+        e.preventDefault();
         setViewMode((prev) => (prev === 'split' ? 'upkeep' : prev === 'upkeep' ? 'endstep' : 'split'));
-      } else if (key === 'e') {
+        return;
+      }
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      const key = e.key.toLowerCase();
+      if (key === 'e') {
         setActiveAutoPass((prev) => (prev === 'eot' ? null : 'eot'));
       } else if (key === 'b') {
         setActiveAutoPass((prev) => (prev === 'myturn' ? null : 'myturn'));
@@ -1545,7 +1551,7 @@ export function EndstepSimulator({ config }: EndstepSimulatorProps) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [config.shortcuts.toggleTheme]);
 
   function handleMillOpponent() {
     const nextCard = OPPONENT_SPELL_POOL[millIndex % OPPONENT_SPELL_POOL.length];

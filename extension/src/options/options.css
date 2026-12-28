@@ -715,3 +715,106 @@ code {
   color: #f0a4aa;
 }
 
+/* Keyboard Shortcuts panel */
+.shortcut-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shortcuts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  background: #0b0e14;
+  border: 1px solid rgba(244, 246, 250, 0.1);
+}
+
+@media (max-width: 640px) {
+  .shortcut-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.shortcut-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.shortcut-capture-btn {
+  min-width: 126px;
+  padding: 7px 14px;
+  border-radius: 0;
+  border: 1px solid rgba(201, 164, 92, 0.45);
+  background: #141a26;
+  color: #f2d58b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.shortcut-capture-btn:hover {
+  border-color: #c9a45c;
+  background: rgba(201, 164, 92, 0.14);
+}
+
+.shortcut-capture-btn.is-off {
+  border-color: rgba(244, 246, 250, 0.14);
+  color: #7b869a;
+}
+
+.shortcut-capture-btn.is-recording {
+  border-color: #c9a45c;
+  background: rgba(201, 164, 92, 0.24);
+  color: #ffffff;
+}
+
+.shortcut-clear-btn {
+  padding: 7px 10px;
+  border-radius: 0;
+  border: 1px solid rgba(244, 246, 250, 0.16);
+  background: #141a26;
+  color: #9ca3b2;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+
+.shortcut-clear-btn:hover:not(:disabled) {
+  border-color: #e06c75;
+  color: #f0a4aa;
+}
+
+.shortcut-clear-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.shortcut-wubrg-note {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: #d6ab56;
+}
+
+

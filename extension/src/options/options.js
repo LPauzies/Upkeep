@@ -237,6 +237,137 @@
       'button[data-zone-anchor="my-exile"] [data-zone-count], .wr-leaf[data-leaf="plate:viewer"] button.wr-tally-cell[aria-label*="exile" i] .wr-tally-n, .wr-plate[data-me="true"] button.wr-tally-cell[aria-label*="exile" i] .wr-tally-n',
   };
 
+  const DEFAULT_SHORTCUTS = {
+    toggleTheme: 'u',
+    toggleGraveyard: 'g',
+    toggleLogs: 'l',
+  };
+
+  const SHORTCUT_DEFS = [
+    {
+      key: 'toggleTheme',
+      label: 'Toggle Upkeep / Native Endstep Layout',
+      hint: 'Quickly switch between Upkeep and Endstep native UI during a match.',
+    },
+    {
+      key: 'toggleGraveyard',
+      label: 'Toggle Graveyard Dock',
+      hint: 'Show or hide Upkeep’s Dual Graveyards dock.',
+    },
+    {
+      key: 'toggleLogs',
+      label: 'Toggle Game Log',
+      hint: 'Open or close Endstep’s Game Log panel.',
+    },
+  ];
+
+  function normalizeShortcutBinding(raw) {
+    if (typeof raw !== 'string') return '';
+    const trimmed = raw.trim().toLowerCase();
+    if (!trimmed) return '';
+    const rawParts = trimmed === '+' ? ['+'] : trimmed.split('+');
+    const mods = { ctrl: false, alt: false, shift: false, meta: false };
+    let key = '';
+    for (let i = 0; i < rawParts.length; i += 1) {
+      const part = rawParts[i].trim();
+      if (!part) {
+        if (i === rawParts.length - 1 && trimmed.endsWith('++')) key = '+';
+        continue;
+      }
+      if (part === 'ctrl' || part === 'control') mods.ctrl = true;
+      else if (part === 'alt' || part === 'opt' || part === 'option') mods.alt = true;
+      else if (part === 'shift') mods.shift = true;
+      else if (part === 'meta' || part === 'cmd' || part === 'command' || part === 'super') mods.meta = true;
+      else key = part === ' ' ? 'space' : part;
+    }
+    if (!key) return '';
+    if (
+      key === 'control' ||
+      key === 'shift' ||
+      key === 'alt' ||
+      key === 'meta' ||
+      key === 'altgraph' ||
+      key === 'escape' ||
+      key === 'esc' ||
+      key === 'backspace' ||
+      key === 'delete' ||
+      key === 'dead' ||
+      key === 'unidentified' ||
+      key === 'process'
+    ) {
+      return '';
+    }
+    const ordered = [];
+    if (mods.ctrl) ordered.push('ctrl');
+    if (mods.alt) ordered.push('alt');
+    if (mods.shift && (/^[a-z0-9]$/.test(key) || key.length > 1)) ordered.push('shift');
+    if (mods.meta) ordered.push('meta');
+    ordered.push(key);
+    return ordered.join('+');
+  }
+
+  function mergeShortcuts(raw) {
+    const out = { ...DEFAULT_SHORTCUTS };
+    if (!raw || typeof raw !== 'object') return out;
+    ['toggleTheme', 'toggleGraveyard', 'toggleLogs'].forEach((k) => {
+      if (typeof raw[k] === 'string') {
+        const trimmed = raw[k].trim();
+        out[k] = trimmed === '' ? '' : normalizeShortcutBinding(trimmed) || DEFAULT_SHORTCUTS[k];
+      }
+    });
+    return out;
+  }
+
+  function shortcutFromKeyEvent(e) {
+    const code = String(e.code || '');
+    const rawKey = String(e.key || '');
+    let key = '';
+    if (/^Key([A-Z])$/.test(code) && (e.altKey || rawKey.length !== 1 || rawKey.charCodeAt(0) > 127)) {
+      key = code.slice(3).toLowerCase();
+    } else if (/^Digit([0-9])$/.test(code) && (e.altKey || rawKey.length !== 1 || !/^[0-9]$/.test(rawKey))) {
+      key = code.slice(5);
+    } else if (rawKey === ' ') {
+      key = 'space';
+    } else {
+      key = rawKey.toLowerCase();
+    }
+    const parts = [];
+    if (e.ctrlKey) parts.push('ctrl');
+    if (e.altKey) parts.push('alt');
+    if (e.shiftKey && (/^[a-z0-9]$/.test(key) || key.length > 1)) parts.push('shift');
+    if (e.metaKey) parts.push('meta');
+    parts.push(key);
+    return normalizeShortcutBinding(parts.join('+'));
+  }
+
+  function formatShortcutLabel(binding) {
+    const norm = normalizeShortcutBinding(binding);
+    if (!norm) return 'Disabled';
+    const parts = norm === '+' ? ['+'] : norm.split('+');
+    return parts
+      .map((p, idx) => {
+        if (p === '' && idx === parts.length - 1 && norm.endsWith('++')) return '+';
+        if (p === 'ctrl') return 'Ctrl';
+        if (p === 'alt') return 'Alt';
+        if (p === 'shift') return 'Shift';
+        if (p === 'meta') return 'Meta';
+        if (p === 'space') return 'Space';
+        if (p === 'arrowup') return '↑';
+        if (p === 'arrowdown') return '↓';
+        if (p === 'arrowleft') return '←';
+        if (p === 'arrowright') return '→';
+        if (/^f\d{1,2}$/.test(p)) return p.toUpperCase();
+        if (p.length === 1) return p.toUpperCase();
+        return p.charAt(0).toUpperCase() + p.slice(1);
+      })
+      .join('+');
+  }
+
+  function isBareWubrgKey(binding) {
+    const norm = normalizeShortcutBinding(binding);
+    return norm === 'w' || norm === 'u' || norm === 'b' || norm === 'r' || norm === 'g';
+  }
+
   let current = {
     colorblindMode: 'none',
     battlefieldStyle: 'solid',
@@ -250,10 +381,13 @@
     swapGraveyardAndLog: false,
     textOnlyLogReveals: false,
     colors: { ...COLOR_PRESETS.none },
+    shortcuts: { ...DEFAULT_SHORTCUTS },
     windowPersistence: structuredClone(DEFAULT_WINDOW_PERSISTENCE),
     selectors: { ...DEFAULT_SELECTORS },
   };
   let layoutsStore = createDefaultLayoutsStore();
+  let recordingShortcutKey = null;
+  const shortcutRowRefs = new Map();
 
   const colorControlRefs = new Map();
   const selectorInputRefs = new Map();
@@ -769,6 +903,88 @@
     });
 
     syncLogTextRevealsButtons();
+  }
+
+  function syncShortcutsUi() {
+    const sc = mergeShortcuts(current.shortcuts);
+    SHORTCUT_DEFS.forEach((def) => {
+      const refs = shortcutRowRefs.get(def.key);
+      if (!refs) return;
+      const val = sc[def.key] || '';
+      const isRec = recordingShortcutKey === def.key;
+      refs.captureBtn.textContent = isRec ? 'Press key… (Esc)' : formatShortcutLabel(val);
+      refs.captureBtn.classList.toggle('is-recording', isRec);
+      refs.captureBtn.classList.toggle('is-off', !isRec && !val);
+      refs.clearBtn.disabled = !val;
+      refs.wubrgNote.hidden = !isBareWubrgKey(val);
+    });
+  }
+
+  function renderShortcutsPanel() {
+    const container = document.getElementById('shortcuts-list');
+    if (!container) return;
+    while (container.firstChild) container.removeChild(container.firstChild);
+    shortcutRowRefs.clear();
+
+    SHORTCUT_DEFS.forEach((def) => {
+      const row = document.createElement('div');
+      row.className = 'shortcut-row';
+
+      const meta = document.createElement('div');
+      meta.className = 'style-row-meta';
+
+      const label = document.createElement('span');
+      label.className = 'style-row-label';
+      label.textContent = def.label;
+
+      const hint = document.createElement('span');
+      hint.className = 'style-row-hint';
+      hint.textContent = def.hint;
+
+      const wubrgNote = document.createElement('span');
+      wubrgNote.className = 'shortcut-wubrg-note';
+      wubrgNote.textContent =
+        'Bare WUBRG key — Upkeep yields during mana-color prompts, or bind Alt+Key / another key to avoid overlap completely.';
+      wubrgNote.hidden = true;
+
+      meta.appendChild(label);
+      meta.appendChild(hint);
+      meta.appendChild(wubrgNote);
+
+      const controls = document.createElement('div');
+      controls.className = 'shortcut-controls';
+
+      const captureBtn = document.createElement('button');
+      captureBtn.type = 'button';
+      captureBtn.className = 'shortcut-capture-btn';
+      captureBtn.title = 'Click, then press a key or combo (e.g. Alt+U). Press Esc to cancel or Backspace to disable.';
+      captureBtn.addEventListener('click', () => {
+        recordingShortcutKey = recordingShortcutKey === def.key ? null : def.key;
+        syncShortcutsUi();
+      });
+
+      const clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'shortcut-clear-btn';
+      clearBtn.textContent = 'Disable';
+      clearBtn.title = `Disable ${def.label} shortcut`;
+      clearBtn.addEventListener('click', () => {
+        recordingShortcutKey = null;
+        current.shortcuts = { ...mergeShortcuts(current.shortcuts), [def.key]: '' };
+        syncShortcutsUi();
+        persist(`Disabled shortcut for ${def.label}.`);
+      });
+
+      controls.appendChild(captureBtn);
+      controls.appendChild(clearBtn);
+      row.appendChild(meta);
+      row.appendChild(controls);
+      container.appendChild(row);
+
+      shortcutRowRefs.set(def.key, { captureBtn, clearBtn, wubrgNote });
+    });
+
+    syncShortcutsUi();
   }
 
   function renderColorGroups() {
@@ -1311,6 +1527,7 @@
         swapGraveyardAndLog: Boolean(saved.swapGraveyardAndLog),
         textOnlyLogReveals: Boolean(saved.textOnlyLogReveals),
         colors: mergedColors,
+        shortcuts: mergeShortcuts(saved.shortcuts),
         windowPersistence: mergeWindowPersistence(saved.windowPersistence),
         selectors: { ...DEFAULT_SELECTORS, ...(saved.selectors || {}) },
       };
@@ -1331,12 +1548,75 @@
     renderUiGlowBar();
     renderSwapGyLogBar();
     renderLogTextRevealsBar();
+    renderShortcutsPanel();
 
     renderPresets();
     renderBattlefieldStyles();
     renderBattlefieldTexture();
     renderColorGroups();
     renderSelectors();
+
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (!recordingShortcutKey) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const targetKey = recordingShortcutKey;
+        const targetDef = SHORTCUT_DEFS.find((d) => d.key === targetKey);
+        if (e.key === 'Escape') {
+          recordingShortcutKey = null;
+          syncShortcutsUi();
+          return;
+        }
+        if (e.key === 'Backspace' || e.key === 'Delete') {
+          current.shortcuts = { ...mergeShortcuts(current.shortcuts), [targetKey]: '' };
+          recordingShortcutKey = null;
+          syncShortcutsUi();
+          persist(`Disabled shortcut for ${targetDef?.label || targetKey}.`);
+          return;
+        }
+        const captured = shortcutFromKeyEvent(e);
+        if (!captured) return;
+        const next = { ...mergeShortcuts(current.shortcuts) };
+        let clearedLabel = '';
+        SHORTCUT_DEFS.forEach((d) => {
+          if (d.key !== targetKey && next[d.key] === captured) {
+            next[d.key] = '';
+            clearedLabel = d.label;
+          }
+        });
+        next[targetKey] = captured;
+        current.shortcuts = next;
+        recordingShortcutKey = null;
+        syncShortcutsUi();
+        const pretty = formatShortcutLabel(captured);
+        persist(
+          clearedLabel
+            ? `Bound ${pretty} to ${targetDef?.label || targetKey} (cleared duplicate on ${clearedLabel}).`
+            : `Bound ${pretty} to ${targetDef?.label || targetKey}.`
+        );
+      },
+      true
+    );
+
+    document.getElementById('btn-shortcuts-alt')?.addEventListener('click', () => {
+      recordingShortcutKey = null;
+      current.shortcuts = {
+        toggleTheme: 'alt+u',
+        toggleGraveyard: 'alt+g',
+        toggleLogs: 'alt+l',
+      };
+      syncShortcutsUi();
+      persist('Shortcuts updated to Alt+U, Alt+G, and Alt+L (no WUBRG conflicts).');
+    });
+
+    document.getElementById('btn-reset-shortcuts')?.addEventListener('click', () => {
+      recordingShortcutKey = null;
+      current.shortcuts = { ...DEFAULT_SHORTCUTS };
+      syncShortcutsUi();
+      persist('Keyboard shortcuts reset to defaults (U, G, L).');
+    });
 
     extApi?.storage?.onChanged?.addListener?.((changes, area) => {
       if (area === 'local' && changes[LAYOUTS_STORAGE_KEY]?.newValue) {

@@ -388,10 +388,21 @@
     </section>
 
     <footer class="footer" id="popup-footer">
-      <div class="shortcuts-hint">
-        Shortcuts: <kbd>U</kbd> On/Off · <kbd>G</kbd> Graveyards · <kbd>L</kbd> Logs
+      <div class="shortcuts-hint" title="Click any shortcut to rebind (Esc to cancel, Backspace to disable)">
+        <span class="shortcuts-label">Keys:</span>
+        <button type="button" class="shortcut-kbd-btn" data-shortcut-key="toggleTheme" title="Click to rebind Toggle Upkeep / Native layout (Backspace to disable)">
+          <kbd id="kbd-toggle-theme">U</kbd><span>On/Off</span>
+        </button>
+        <span class="shortcuts-sep" aria-hidden="true">·</span>
+        <button type="button" class="shortcut-kbd-btn" data-shortcut-key="toggleGraveyard" title="Click to rebind Toggle Graveyard dock (Backspace to disable)">
+          <kbd id="kbd-toggle-gy">G</kbd><span>GY</span>
+        </button>
+        <span class="shortcuts-sep" aria-hidden="true">·</span>
+        <button type="button" class="shortcut-kbd-btn" data-shortcut-key="toggleLogs" title="Click to rebind Toggle Game Log (Backspace to disable)">
+          <kbd id="kbd-toggle-logs">L</kbd><span>Log</span>
+        </button>
       </div>
-      <button type="button" id="btn-options" class="btn-secondary">Windows, Colors &amp; DOM Settings</button>
+      <button type="button" id="btn-options" class="btn-secondary">Options, Shortcuts &amp; Colors</button>
     </footer>
     <script src="popup.js"></script>
   </body>

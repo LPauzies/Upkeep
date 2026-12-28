@@ -10,6 +10,13 @@ import {
   WINDOW_ZONE_ROWS,
   sanitizeHex,
 } from '../extension/defaults';
+import {
+  DEFAULT_SHORTCUTS,
+  formatShortcutLabel,
+  isBareWubrgKey,
+  mergeShortcuts,
+  shortcutFromKeyEvent,
+} from '../extension/shortcuts';
 import type {
   BattlefieldStyle,
   ColorblindMode,
@@ -18,6 +25,7 @@ import type {
   TimelinePosition,
   UpkeepColors,
   UpkeepConfig,
+  UpkeepShortcuts,
   UpkeepTheme,
   WindowAutoSwitchScope,
   WindowZoneId,
@@ -48,6 +56,7 @@ export function ConfigView({ config, onChange }: ConfigViewProps) {
   const [bugTitle, setBugTitle] = useState('');
   const [bugArea, setBugArea] = useState('Horizontal Phase Timeline (midline)');
   const [bugDescription, setBugDescription] = useState('');
+  const [recordingShortcut, setRecordingShortcut] = useState<keyof UpkeepShortcuts | null>(null);
   const [hexDrafts, setHexDrafts] = useState<Record<keyof UpkeepColors, string>>(() => ({
     ...config.colors,
   }));
@@ -55,6 +64,81 @@ export function ConfigView({ config, onChange }: ConfigViewProps) {
   useEffect(() => {
     setHexDrafts({ ...config.colors });
   }, [config.colors]);
+
+  useEffect(() => {
+    if (!recordingShortcut) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === 'Escape') {
+        setRecordingShortcut(null);
+        return;
+      }
+      const sc = mergeShortcuts(config.shortcuts);
+      if (e.key === 'Backspace' || e.key === 'Delete') {
+        onChange({
+          ...config,
+          shortcuts: { ...sc, [recordingShortcut]: '' },
+        });
+        setRecordingShortcut(null);
+        flashNotice('Raccourci désactivé (Off).');
+        return;
+      }
+      const captured = shortcutFromKeyEvent(e);
+      if (!captured) return;
+      const next: UpkeepShortcuts = { ...sc };
+      (Object.keys(next) as (keyof UpkeepShortcuts)[]).forEach((k) => {
+        if (k !== recordingShortcut && next[k] === captured) {
+          next[k] = '';
+        }
+      });
+      next[recordingShortcut] = captured;
+      onChange({ ...config, shortcuts: next });
+      setRecordingShortcut(null);
+      flashNotice(`Raccourci mis à jour : ${formatShortcutLabel(captured)}.`);
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [recordingShortcut, config, onChange]);
+
+  function applyAltShortcuts() {
+    setRecordingShortcut(null);
+    onChange({
+      ...config,
+      shortcuts: {
+        toggleTheme: 'alt+u',
+        toggleGraveyard: 'alt+g',
+        toggleLogs: 'alt+l',
+      },
+    });
+    flashNotice('Raccourcis définis sur Alt+U, Alt+G, Alt+L.');
+  }
+
+  function resetShortcuts() {
+    setRecordingShortcut(null);
+    onChange({
+      ...config,
+      shortcuts: { ...DEFAULT_SHORTCUTS },
+    });
+    flashNotice('Raccourcis réinitialisés (U, G, L).');
+  }
+
+  function disableShortcut(key: keyof UpkeepShortcuts) {
+    setRecordingShortcut(null);
+    onChange({
+      ...config,
+      shortcuts: {
+        ...mergeShortcuts(config.shortcuts),
+        [key]: '',
+      },
+    });
+    flashNotice('Raccourci désactivé (Off).');
+  }
+
+  const activeShortcuts = mergeShortcuts(config.shortcuts);
+  const hasWubrgConflict = (Object.keys(activeShortcuts) as (keyof UpkeepShortcuts)[]).some((k) =>
+    isBareWubrgKey(activeShortcuts[k])
+  );
 
   function flashNotice(message: string) {
     setSavedNotice(message);
@@ -657,13 +741,49 @@ export function ConfigView({ config, onChange }: ConfigViewProps) {
               </div>
 
               <div className="px-3.5 py-2.5 bg-[#141A26] border-t border-[rgba(242,238,230,0.09)] space-y-2">
-                <div className="text-[10px] text-[#8490A3] text-center">
-                  Shortcuts: <span className="text-[#C9A45C] font-bold">U</span> On/Off ·{' '}
-                  <span className="text-[#C9A45C] font-bold">G</span> Graveyards ·{' '}
-                  <span className="text-[#C9A45C] font-bold">L</span> Logs
+                <div className="flex flex-wrap items-center justify-center gap-1 text-[10px] text-[#8490A3]">
+                  <span>Keys:</span>
+                  {(
+                    [
+                      ['toggleTheme', 'On/Off'],
+                      ['toggleGraveyard', 'GY'],
+                      ['toggleLogs', 'Logs'],
+                    ] as [keyof UpkeepShortcuts, string][]
+                  ).map(([key, shortLabel], idx) => {
+                    const isRec = recordingShortcut === key;
+                    const val = activeShortcuts[key];
+                    return (
+                      <span key={key} className="inline-flex items-center gap-1">
+                        {idx > 0 && <span className="opacity-45">·</span>}
+                        <button
+                          type="button"
+                          onClick={() => setRecordingShortcut(isRec ? null : key)}
+                          title="Cliquez pour modifier (Échap pour annuler, Retour arrière pour désactiver)"
+                          className={`inline-flex items-center gap-1 px-1 py-0.5 border transition-colors cursor-pointer ${
+                            isRec
+                              ? 'border-[#C9A45C] bg-[#C9A45C]/20 text-[#F2EEE6]'
+                              : 'border-transparent hover:border-[#C9A45C]/45 text-[#9AA6B8]'
+                          }`}
+                        >
+                          <kbd
+                            className={`px-1 py-px text-[9px] font-bold border ${
+                              isRec
+                                ? 'bg-[#C9A45C] text-[#0D1017] border-[#C9A45C]'
+                                : !val
+                                  ? 'bg-[#111722] text-[#7A879C] border-dashed border-white/20'
+                                  : 'bg-[#1D2534] text-[#C9A45C] border-white/15'
+                            }`}
+                          >
+                            {isRec ? 'Press…' : formatShortcutLabel(val)}
+                          </kbd>
+                          <span>{shortLabel}</span>
+                        </button>
+                      </span>
+                    );
+                  })}
                 </div>
                 <div className="w-full py-1.5 text-center rounded-none border border-[#C9A45C]/45 bg-[#C9A45C]/12 text-[#E6C67E] text-[10.5px] font-bold uppercase tracking-[0.05em]">
-                  Windows, Colors &amp; DOM Settings
+                  Options, Shortcuts &amp; Colors
                 </div>
               </div>
                 </>
@@ -710,8 +830,120 @@ export function ConfigView({ config, onChange }: ConfigViewProps) {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Persistent Pop-out Windows + Theme Colors & Colorblind Mode + Endstep DOM Selector Editor */}
+        {/* RIGHT COLUMN: Keyboard Shortcuts + Persistent Pop-out Windows + Theme Colors & Colorblind Mode + Endstep DOM Selector Editor */}
         <div className="lg:col-span-7 space-y-6">
+          {/* Keyboard Shortcuts */}
+          <div className="rounded-none border border-[rgba(242,238,230,0.12)] bg-[#151922] p-6 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[rgba(242,238,230,0.08)]">
+              <div>
+                <h2 className="font-display text-base font-semibold text-[#F2EEE6]">
+                  Raccourcis clavier (Shortcuts)
+                </h2>
+                <p className="mt-1 text-xs text-[#9CA3B2] leading-relaxed">
+                  Personnalisez ou désactivez les raccourcis pour basculer entre Upkeep et le layout
+                  natif Endstep ou ouvrir/masquer le cimetière (utile pour éviter les conflits avec
+                  les touches de couleur de mana <span className="font-mono text-[#E6C67E]">W/U/B/R/G</span>{' '}
+                  d’Endstep).
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={applyAltShortcuts}
+                  className="px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.06em] rounded-none bg-[#0E1116] hover:bg-[#1B2230] text-[#E6C67E] border border-[#C9A45C]/45 hover:border-[#C9A45C] transition-colors cursor-pointer"
+                >
+                  Alt+Touche
+                </button>
+                <button
+                  type="button"
+                  onClick={resetShortcuts}
+                  className="px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.06em] rounded-none bg-[#0E1116] hover:bg-[#1B2230] text-[#BCC5D4] hover:text-[#F2EEE6] border border-[rgba(242,238,230,0.16)] hover:border-[#C9A45C] transition-colors cursor-pointer"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              {(
+                [
+                  {
+                    key: 'toggleTheme',
+                    title: 'Basculer Upkeep / Layout natif',
+                    desc: 'Alterne instantanément entre le layout Upkeep et l’interface native d’Endstep.',
+                  },
+                  {
+                    key: 'toggleGraveyard',
+                    title: 'Afficher / masquer le dock cimetière',
+                    desc: 'Ouvre ou masque le rail de cimetière (ou ré-affiche les cimetières détachés).',
+                  },
+                  {
+                    key: 'toggleLogs',
+                    title: 'Afficher / masquer le journal de partie',
+                    desc: 'Ouvre ou replie le panneau Game Log dans le rail.',
+                  },
+                ] as { key: keyof UpkeepShortcuts; title: string; desc: string }[]
+              ).map((item) => {
+                const binding = activeShortcuts[item.key];
+                const isRec = recordingShortcut === item.key;
+                const bareWubrg = isBareWubrgKey(binding);
+                return (
+                  <div
+                    key={item.key}
+                    className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3 rounded-none bg-[#0E1116] border border-[rgba(242,238,230,0.1)]"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-[#F2EEE6]">{item.title}</span>
+                        {bareWubrg && (
+                          <span className="text-[9.5px] font-semibold uppercase tracking-[0.04em] px-1.5 py-0.5 bg-[#C9A45C]/15 text-[#E6C67E] border border-[#C9A45C]/35">
+                            Touche mana
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-[#8F9BB0] mt-0.5">{item.desc}</p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setRecordingShortcut(isRec ? null : item.key)}
+                        className={`min-w-[104px] px-3 py-1.5 text-[11px] font-mono font-bold uppercase tracking-[0.04em] rounded-none border transition-colors cursor-pointer ${
+                          isRec
+                            ? 'bg-[#C9A45C]/20 border-[#C9A45C] text-[#F4DDA6]'
+                            : !binding
+                              ? 'bg-[#121722] border-dashed border-[rgba(242,238,230,0.2)] text-[#7E8A9E]'
+                              : 'bg-[#171E2C] border-[#C9A45C]/45 hover:border-[#C9A45C] text-[#E6C67E]'
+                        }`}
+                      >
+                        {isRec ? 'Appuyez…' : formatShortcutLabel(binding)}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!binding}
+                        onClick={() => disableShortcut(item.key)}
+                        className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.05em] rounded-none bg-[#141A26] hover:bg-[#1E2738] text-[#9CA3B2] hover:text-[#F2EEE6] border border-[rgba(242,238,230,0.14)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                      >
+                        Off
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {hasWubrgConflict && (
+              <div className="flex items-start gap-2 px-3 py-2 rounded-none bg-[#C9A45C]/10 border border-[#C9A45C]/30 text-[11px] text-[#DEC082]">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#C9A45C]" />
+                <span>
+                  Une ou plusieurs actions utilisent une touche simple W/U/B/R/G. Upkeep cède
+                  automatiquement la priorité au sélecteur de couleur de mana d’Endstep, ou vous
+                  pouvez passer sur <strong className="text-[#F2EEE6]">Alt+Touche</strong> /{' '}
+                  <strong className="text-[#F2EEE6]">Off</strong>.
+                </span>
+              </div>
+            )}
+          </div>
+
           {/* Persistent Pop-out Windows & Layout Profiles */}
           <div className="rounded-none border border-[rgba(242,238,230,0.12)] bg-[#151922] p-6 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[rgba(242,238,230,0.08)]">

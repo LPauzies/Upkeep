@@ -592,22 +592,71 @@ body[data-enabled="false"] .content {
 }
 
 .shortcuts-hint {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px;
   font-size: 10.5px;
   color: #8490a3;
   text-align: left;
   white-space: nowrap;
+  min-width: 0;
 }
 
-.shortcuts-hint kbd {
+.shortcuts-label {
+  color: #8490a3;
+  font-weight: 600;
+}
+
+.shortcuts-sep {
+  color: #5b6578;
+}
+
+.shortcut-kbd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 2px;
+  border: 0;
+  background: transparent;
+  color: #9aa5b8;
+  font-family: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.shortcut-kbd-btn:hover {
+  color: #f4f6fa;
+}
+
+.shortcut-kbd-btn kbd {
   display: inline-block;
   padding: 1px 5px;
   border-radius: 0;
   background: #1e2636;
   border: 1px solid rgba(244, 246, 250, 0.16);
   color: #c9a45c;
-  font-family: inherit;
-  font-size: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.5px;
   font-weight: 700;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.shortcut-kbd-btn:hover kbd {
+  border-color: rgba(201, 164, 92, 0.65);
+  background: #253044;
+}
+
+.shortcut-kbd-btn.is-off kbd {
+  color: #6b7588;
+  border-color: rgba(244, 246, 250, 0.1);
+}
+
+.shortcut-kbd-btn.is-recording kbd {
+  border-color: #c9a45c;
+  background: rgba(201, 164, 92, 0.24);
+  color: #f6e1ae;
 }
 
 .btn-secondary {

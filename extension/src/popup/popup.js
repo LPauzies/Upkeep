@@ -123,6 +123,114 @@
     ],
   };
 
+  const DEFAULT_SHORTCUTS = {
+    toggleTheme: 'u',
+    toggleGraveyard: 'g',
+    toggleLogs: 'l',
+  };
+
+  function normalizeShortcutBinding(raw) {
+    if (typeof raw !== 'string') return '';
+    const trimmed = raw.trim().toLowerCase();
+    if (!trimmed) return '';
+    const rawParts = trimmed === '+' ? ['+'] : trimmed.split('+');
+    const mods = { ctrl: false, alt: false, shift: false, meta: false };
+    let key = '';
+    for (let i = 0; i < rawParts.length; i += 1) {
+      const part = rawParts[i].trim();
+      if (!part) {
+        if (i === rawParts.length - 1 && trimmed.endsWith('++')) key = '+';
+        continue;
+      }
+      if (part === 'ctrl' || part === 'control') mods.ctrl = true;
+      else if (part === 'alt' || part === 'opt' || part === 'option') mods.alt = true;
+      else if (part === 'shift') mods.shift = true;
+      else if (part === 'meta' || part === 'cmd' || part === 'command' || part === 'super') mods.meta = true;
+      else key = part === ' ' ? 'space' : part;
+    }
+    if (!key) return '';
+    if (
+      key === 'control' ||
+      key === 'shift' ||
+      key === 'alt' ||
+      key === 'meta' ||
+      key === 'altgraph' ||
+      key === 'escape' ||
+      key === 'esc' ||
+      key === 'backspace' ||
+      key === 'delete' ||
+      key === 'dead' ||
+      key === 'unidentified' ||
+      key === 'process'
+    ) {
+      return '';
+    }
+    const ordered = [];
+    if (mods.ctrl) ordered.push('ctrl');
+    if (mods.alt) ordered.push('alt');
+    if (mods.shift && (/^[a-z0-9]$/.test(key) || key.length > 1)) ordered.push('shift');
+    if (mods.meta) ordered.push('meta');
+    ordered.push(key);
+    return ordered.join('+');
+  }
+
+  function mergeShortcuts(raw) {
+    const out = { ...DEFAULT_SHORTCUTS };
+    if (!raw || typeof raw !== 'object') return out;
+    ['toggleTheme', 'toggleGraveyard', 'toggleLogs'].forEach((k) => {
+      if (typeof raw[k] === 'string') {
+        const trimmed = raw[k].trim();
+        out[k] = trimmed === '' ? '' : normalizeShortcutBinding(trimmed) || DEFAULT_SHORTCUTS[k];
+      }
+    });
+    return out;
+  }
+
+  function shortcutFromKeyEvent(e) {
+    const code = String(e.code || '');
+    const rawKey = String(e.key || '');
+    let key = '';
+    if (/^Key([A-Z])$/.test(code) && (e.altKey || rawKey.length !== 1 || rawKey.charCodeAt(0) > 127)) {
+      key = code.slice(3).toLowerCase();
+    } else if (/^Digit([0-9])$/.test(code) && (e.altKey || rawKey.length !== 1 || !/^[0-9]$/.test(rawKey))) {
+      key = code.slice(5);
+    } else if (rawKey === ' ') {
+      key = 'space';
+    } else {
+      key = rawKey.toLowerCase();
+    }
+    const parts = [];
+    if (e.ctrlKey) parts.push('ctrl');
+    if (e.altKey) parts.push('alt');
+    if (e.shiftKey && (/^[a-z0-9]$/.test(key) || key.length > 1)) parts.push('shift');
+    if (e.metaKey) parts.push('meta');
+    parts.push(key);
+    return normalizeShortcutBinding(parts.join('+'));
+  }
+
+  function formatShortcutLabel(binding) {
+    const norm = normalizeShortcutBinding(binding);
+    if (!norm) return 'Off';
+    const parts = norm === '+' ? ['+'] : norm.split('+');
+    return parts
+      .map((p, idx) => {
+        if (p === '' && idx === parts.length - 1 && norm.endsWith('++')) return '+';
+        if (p === 'ctrl') return 'Ctrl';
+        if (p === 'alt') return 'Alt';
+        if (p === 'shift') return 'Shift';
+        if (p === 'meta') return 'Meta';
+        if (p === 'space') return 'Space';
+        if (p === 'arrowup') return '↑';
+        if (p === 'arrowdown') return '↓';
+        if (p === 'arrowleft') return '←';
+        if (p === 'arrowright') return '→';
+        if (/^f\d{1,2}$/.test(p)) return p.toUpperCase();
+        if (p.length === 1) return p.toUpperCase();
+        return p.charAt(0).toUpperCase() + p.slice(1);
+      })
+      .join('+');
+  }
+
   const DEFAULTS = {
     enabled: true,
     showMidlineTimeline: true,
@@ -152,12 +260,14 @@
     priorityPhaseBar: false,
     floatingPriorityHud: false,
     colors: { ...COLOR_PRESETS.none },
+    shortcuts: { ...DEFAULT_SHORTCUTS },
     windowPersistence: structuredClone(DEFAULT_WINDOW_PERSISTENCE),
   };
 
   let current = {
     ...DEFAULTS,
     colors: { ...COLOR_PRESETS.none },
+    shortcuts: { ...DEFAULT_SHORTCUTS },
     windowPersistence: structuredClone(DEFAULT_WINDOW_PERSISTENCE),
   };
   const swatchRefs = new Map();
@@ -633,6 +743,7 @@
       `mtgoTurns=${Boolean(current.perPlayerTurnCounter)}`,
       `prio=${current.priorityHighlight || 'panel'}${current.priorityPhaseBar ? '+bar' : ''}${current.floatingPriorityHud ? '+hud' : ''}`,
       `palette=${current.colorblindMode || 'none'}`,
+      `keys=${(current.shortcuts?.toggleTheme || 'off')}/${(current.shortcuts?.toggleGraveyard || 'off')}/${(current.shortcuts?.toggleLogs || 'off')}`,
     ];
     return {
       version,
@@ -1171,6 +1282,7 @@
         priorityPhaseBar: Boolean(saved.priorityPhaseBar),
         floatingPriorityHud: Boolean(saved.floatingPriorityHud),
         colors: mergedColors,
+        shortcuts: mergeShortcuts(saved.shortcuts),
         windowPersistence: mergeWindowPersistence(saved.windowPersistence),
       };
     }
@@ -1341,6 +1453,67 @@
       save();
     });
 
+    let recordingShortcutKey = null;
+    const shortcutBtns = Array.from(document.querySelectorAll('.shortcut-kbd-btn[data-shortcut-key]'));
+
+    function syncFooterShortcutsUi() {
+      const sc = mergeShortcuts(current.shortcuts);
+      shortcutBtns.forEach((btn) => {
+        const key = btn.dataset.shortcutKey;
+        const kbd = btn.querySelector('kbd');
+        if (!kbd || !key) return;
+        const isRec = recordingShortcutKey === key;
+        const val = sc[key] || '';
+        btn.classList.toggle('is-recording', isRec);
+        btn.classList.toggle('is-off', !isRec && !val);
+        kbd.textContent = isRec ? 'Press…' : formatShortcutLabel(val);
+      });
+    }
+
+    shortcutBtns.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const key = btn.dataset.shortcutKey;
+        recordingShortcutKey = recordingShortcutKey === key ? null : key;
+        syncFooterShortcutsUi();
+      });
+    });
+
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (!recordingShortcutKey) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const targetKey = recordingShortcutKey;
+        if (e.key === 'Escape') {
+          recordingShortcutKey = null;
+          syncFooterShortcutsUi();
+          return;
+        }
+        if (e.key === 'Backspace' || e.key === 'Delete') {
+          current.shortcuts = { ...mergeShortcuts(current.shortcuts), [targetKey]: '' };
+          recordingShortcutKey = null;
+          syncFooterShortcutsUi();
+          save();
+          return;
+        }
+        const captured = shortcutFromKeyEvent(e);
+        if (!captured) return;
+        const next = { ...mergeShortcuts(current.shortcuts) };
+        ['toggleTheme', 'toggleGraveyard', 'toggleLogs'].forEach((k) => {
+          if (k !== targetKey && next[k] === captured) next[k] = '';
+        });
+        next[targetKey] = captured;
+        current.shortcuts = next;
+        recordingShortcutKey = null;
+        syncFooterShortcutsUi();
+        save();
+      },
+      true
+    );
+
+    syncFooterShortcutsUi();
     setupColorEditorEvents();
     renderColorGrid();
     setupTabsAndBugReporter();
