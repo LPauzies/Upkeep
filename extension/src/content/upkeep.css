@@ -1752,7 +1752,7 @@ html[data-upkeep-active="true"] [data-zone^="zone-popout-"],
 html[data-upkeep-active="true"] [data-reveal-tracker-panel],
 html[data-upkeep-active="true"] [data-zone="reveal-tracker-display"],
 html[data-upkeep-active="true"] [data-zone="reveal-display"],
-html[data-upkeep-active="true"] [role="dialog"]:not([data-zone="decision-surface"]),
+html[data-upkeep-active="true"] [role="dialog"]:not([data-zone="decision-surface"]):where(:not(.match-record-scrim)),
 html[data-upkeep-active="true"] [data-radix-popper-content-wrapper] > div,
 html[data-upkeep-active="true"] [role="menu"] {
   background: var(--upkeep-bg-surface) !important;
