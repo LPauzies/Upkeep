@@ -1778,6 +1778,10 @@ html[data-upkeep-active="true"] [role="menu"] button:hover {
   background: var(--upkeep-bg-hover) !important;
   color: #ffffff !important;
 }
+/* Ability menus: this button lies over the text of its row, which has a hover color of its own. */
+html[data-upkeep-active="true"] [role="menu"] .pk-row-hit:hover {
+  background: transparent !important;
+}
 
 /* Titlebars inside The Stack, native zone pop-outs & dialogs */
 html[data-upkeep-active="true"] [data-upkeep-panel="stack"] > div:first-child,
