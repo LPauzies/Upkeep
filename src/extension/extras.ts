@@ -1,7 +1,9 @@
 import type { GeneratedRepoFile } from './templates';
 
-// Loaded only when the files are shown or packaged, so that they stay out of the main bundle.
-const sources = import.meta.glob<string>('../../extension/src/extra/*.{js,css}', {
+const LANGUAGES: Record<string, GeneratedRepoFile['language']> = { js: 'js', css: 'css', md: 'md' };
+
+// The .md files hold the third-party licenses. Loaded only when the files are shown or packaged, so that they stay out of the main bundle.
+const sources = import.meta.glob<string>('../../extension/src/extra/*.{js,css,md}', {
   query: '?raw',
   import: 'default',
 });
@@ -11,7 +13,7 @@ export function loadExtraFiles(): Promise<GeneratedRepoFile[]> {
     Object.entries(sources).map(async ([path, load]) => ({
       path: path.replace('../../', ''),
       content: await load(),
-      language: path.endsWith('.css') ? ('css' as const) : ('js' as const),
+      language: LANGUAGES[path.split('.').pop()!],
       category: 'extension' as const,
       description: 'Module optionnel (src/extra), désactivé par défaut.',
     }))

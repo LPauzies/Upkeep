@@ -56,7 +56,7 @@ Full Control & Keyboard Shortcuts
 - Advanced DOM Selector Options page so you can adapt selectors immediately if endstep.cc updates its markup.
 
 PRIVACY & PERMISSIONS
-- Zero data collection, zero analytics, and zero external requests. The optional card scan features only read again the card pictures that endstep.cc is already showing.
+- Zero data collection, zero analytics, and zero external requests. The optional card scan features only read again the card pictures that endstep.cc is already showing, and the optional draft helper asks endstep.cc itself for card data.
 - Only requests local storage (to save your preferences) and access to https://endstep.cc/*.
 - Open-source on GitHub: https://github.com/LPauzies/Upkeep
 ```

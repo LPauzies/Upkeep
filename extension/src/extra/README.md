@@ -23,6 +23,10 @@ Everything is off by default. Settings are stored in `upkeep_config_v2.extras`, 
 | Clean card corners: one radius for every card, white specks of Alpha/Beta scans covered | `card-corners.js`, `card-corners.css`, `card-corners.content.js`, `scans.content.js` | `trim` | |
 | Pure blacks on scans | `blacks.js`, `blacks.content.js`, `scans.content.js` | `blacks` | |
 | Game log export | `game-log.js`, `game-log.content.js`, `game-log.popup.js` | `log` | |
+| Draft and deck helper | `deck-helper.js`, `deck-helper.content.js`, `deck-helper.css`, `rank.js`, `winrates.js` (made by `scripts/winrates.py`) | `helper` | |
+| Deck builder: suggests three decks after a bot draft, applies a pasted list | `deck-builder.js`, `deck-builder.content.js`; needs the helper above | `helper` | |
+
+Sources and licenses of the bundled data and of the deck builder: `THIRD-PARTY.md`.
 
 `scans.content.js` reads the card pictures for both corners and blacks, one at a time and only while one of them is on.
 

@@ -54,6 +54,8 @@
         "src/extra/game-log.js",
         "src/extra/card-corners.js",
         "src/extra/blacks.js",
+        "src/extra/deck-helper.js",
+        "src/extra/deck-builder.js",
         "src/extra/core.content.js"
       ],
       "run_at": "document_start"
@@ -63,13 +65,18 @@
       "css": [
         "src/extra/corners.css",
         "src/extra/flat-buttons.css",
-        "src/extra/card-corners.css"
+        "src/extra/card-corners.css",
+        "src/extra/deck-helper.css"
       ],
       "js": [
         "src/extra/game-log.content.js",
         "src/extra/scans.content.js",
         "src/extra/card-corners.content.js",
-        "src/extra/blacks.content.js"
+        "src/extra/blacks.content.js",
+        "src/extra/rank.js",
+        "src/extra/winrates.js",
+        "src/extra/deck-helper.content.js",
+        "src/extra/deck-builder.content.js"
       ],
       "run_at": "document_idle"
     }
