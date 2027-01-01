@@ -20,6 +20,10 @@ Everything is off by default. Settings are stored in `upkeep_config_v2.extras`, 
 | App themes | `themes.js`, `themes.popup.js` | `site`, `colors` | `upkeep.css`: fixed golds and text colors turned into tokens, `--ul-bf-deep`, `--ul-ds-tertiary`; `popup.js`: `extraFields`, `UpkeepPopup.colors`, `shownColor`, `paintChips`, reset button; `popup.css`: `.select-row[hidden]`; `popup.html`: hidden `#select-theme`, driven by `#ul-preset` |
 | Font | `font.js`, `font.popup.js` | `font` | `popup.css`: `.select-row[hidden]` |
 | Colorblind modes outside matches | `colorblind.js` | `colorblindApp` | none: reads Upkeep's `colorblindMode` |
+| Clean card corners: one radius for every card, white specks of Alpha/Beta scans covered | `card-corners.js`, `card-corners.css`, `card-corners.content.js`, `scans.content.js` | `trim` | |
+| Pure blacks on scans | `blacks.js`, `blacks.content.js`, `scans.content.js` | `blacks` | |
 | Game log export | `game-log.js`, `game-log.content.js`, `game-log.popup.js` | `log` | |
+
+`scans.content.js` reads the card pictures for both corners and blacks, one at a time and only while one of them is on.
 
 The entries in `popup.html` have ids starting with `ul-`.

@@ -62,6 +62,8 @@
         "src/extra/themes.js",
         "src/extra/font.js",
         "src/extra/game-log.js",
+        "src/extra/card-corners.js",
+        "src/extra/blacks.js",
         "src/extra/core.content.js"
       ],
       "run_at": "document_start"
@@ -70,10 +72,14 @@
       "matches": ["https://endstep.cc/*"],
       "css": [
         "src/extra/corners.css",
-        "src/extra/flat-buttons.css"
+        "src/extra/flat-buttons.css",
+        "src/extra/card-corners.css"
       ],
       "js": [
-        "src/extra/game-log.content.js"
+        "src/extra/game-log.content.js",
+        "src/extra/scans.content.js",
+        "src/extra/card-corners.content.js",
+        "src/extra/blacks.content.js"
       ],
       "run_at": "document_idle"
     }
