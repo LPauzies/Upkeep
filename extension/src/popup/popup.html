@@ -178,6 +178,14 @@
             <span>Text-only revealed cards in Log</span>
             <input type="checkbox" id="toggle-log-text-reveals" />
           </label>
+          <label class="row" title="Collects the log while you play, so that it can be saved as a text file">
+            <span>Record the game log</span>
+            <input type="checkbox" id="ul-log" />
+          </label>
+          <div class="row" title="Save the log of the current or last match as a text file">
+            <span id="ul-status" role="status">Game log</span>
+            <button type="button" id="ul-save-log" class="btn-inline" aria-label="Save game log" disabled>Save</button>
+          </div>
           <label class="row" title="On: corners as on Endstep. Off: square corners as in Upkeep">
             <span>Rounded corners (Endstep)</span>
             <input type="checkbox" id="ul-round" />
@@ -465,8 +473,10 @@
     <script src="../extra/colorblind.js"></script>
     <script src="../extra/themes.js"></script>
     <script src="../extra/font.js"></script>
+    <script src="../extra/game-log.js"></script>
     <script src="../extra/core.popup.js"></script>
     <script src="../extra/themes.popup.js"></script>
     <script src="../extra/font.popup.js"></script>
+    <script src="../extra/game-log.popup.js"></script>
   </body>
 </html>

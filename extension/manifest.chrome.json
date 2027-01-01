@@ -51,6 +51,7 @@
         "src/extra/colorblind.js",
         "src/extra/themes.js",
         "src/extra/font.js",
+        "src/extra/game-log.js",
         "src/extra/core.content.js"
       ],
       "run_at": "document_start"
@@ -60,6 +61,9 @@
       "css": [
         "src/extra/corners.css",
         "src/extra/flat-buttons.css"
+      ],
+      "js": [
+        "src/extra/game-log.content.js"
       ],
       "run_at": "document_idle"
     }
