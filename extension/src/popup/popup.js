@@ -743,6 +743,7 @@
       `mtgoTurns=${Boolean(current.perPlayerTurnCounter)}`,
       `prio=${current.priorityHighlight || 'panel'}${current.priorityPhaseBar ? '+bar' : ''}${current.floatingPriorityHud ? '+hud' : ''}`,
       `palette=${current.colorblindMode || 'none'}`,
+      `extras=${globalThis.UpkeepExtra?.describe(current.extras) ?? 'none'}`,
       `keys=${(current.shortcuts?.toggleTheme || 'off')}/${(current.shortcuts?.toggleGraveyard || 'off')}/${(current.shortcuts?.toggleLogs || 'off')}`,
     ];
     return {
@@ -1524,5 +1525,13 @@
     });
   }
 
-  init();
+  // For src/extra/: the optional features keep their settings in upkeep_config_v2.extras.
+  globalThis.UpkeepPopup = {
+    ready: init(),
+    config: () => current,
+    saveExtras: (extras) => {
+      current.extras = extras;
+      save();
+    },
+  };
 })();

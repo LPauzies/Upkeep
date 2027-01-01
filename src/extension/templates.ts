@@ -219,7 +219,10 @@ npm run lint:firefox
 `;
 }
 
-export function getAllGeneratedFiles(config: UpkeepConfig): GeneratedRepoFile[] {
+export function getAllGeneratedFiles(
+  config: UpkeepConfig,
+  extraFiles: GeneratedRepoFile[] = []
+): GeneratedRepoFile[] {
   return [
     {
       path: 'extension/manifest.chrome.json',
@@ -300,6 +303,7 @@ export function getAllGeneratedFiles(config: UpkeepConfig): GeneratedRepoFile[] 
       category: 'extension',
       description: 'Édition et sauvegarde des sélecteurs CSS personnalisés.',
     },
+    ...extraFiles,
     {
       path: '.github/workflows/ci.yml',
       content: generateCiWorkflowYaml(),
