@@ -1653,5 +1653,13 @@
     });
   }
 
-  init();
+  // For src/extra/: the optional features keep their settings in upkeep_config_v2.extras.
+  globalThis.UpkeepOptions = {
+    ready: init(),
+    config: () => current,
+    save: (patch, message) => {
+      Object.assign(current, patch);
+      persist(message);
+    },
+  };
 })();
