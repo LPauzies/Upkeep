@@ -1012,4 +1012,5 @@ body[data-enabled="false"] .content {
   text-transform: uppercase;
 }
 
-
+/* .select-row is flex, which would override the hidden attribute. */
+.select-row[hidden] { display: none; }

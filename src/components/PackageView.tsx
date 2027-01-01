@@ -1,11 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Download, FileCode2, GitBranch, Package } from 'lucide-react';
 import {
   auditStoreCompliance,
   downloadExtensionPackage,
   type PackageTarget,
 } from '../extension/packager';
-import { getAllGeneratedFiles } from '../extension/templates';
+import { loadExtraFiles } from '../extension/extras';
+import { getAllGeneratedFiles, type GeneratedRepoFile } from '../extension/templates';
 import type { UpkeepConfig } from '../extension/types';
 
 interface PackageViewProps {
@@ -13,7 +14,11 @@ interface PackageViewProps {
 }
 
 export function PackageView({ config }: PackageViewProps) {
-  const files = useMemo(() => getAllGeneratedFiles(config), [config]);
+  const [extraFiles, setExtraFiles] = useState<GeneratedRepoFile[]>([]);
+  useEffect(() => {
+    loadExtraFiles().then(setExtraFiles, () => setExtraFiles([]));
+  }, []);
+  const files = useMemo(() => getAllGeneratedFiles(config, extraFiles), [config, extraFiles]);
   const compliance = useMemo(() => auditStoreCompliance(config), [config]);
   const [selectedPath, setSelectedPath] = useState<string>(files[0].path);
   const [busyTarget, setBusyTarget] = useState<PackageTarget | null>(null);

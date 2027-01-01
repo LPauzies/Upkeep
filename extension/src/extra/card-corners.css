@@ -1,0 +1,16 @@
+/* One radius for every card picture, open or stacked. Scans have white corners up to 4.7% of the width; Endstep rounds
+   most cards at 4.5%. Only the corners change: size and position stay as they are. */
+html[data-ul-trim] img:is([src*="/api/cards/image?"], [src*="/api/cards/token-image?"], [src*="//cards.scryfall.io/"], [src*="//api.scryfall.com/cards/"]):not([src*="art_crop"]),
+html[data-ul-trim] #upkeep-card-zoom {
+  border-radius: 5.5% / 3.95% !important;
+}
+/* The tile behind the picture follows, or it would show in the corners. */
+html[data-ul-trim] .es-sc { border-radius: calc(var(--es-cw) * .055); }
+html[data-ul-trim] .es-board-compact .es-sc { border-radius: calc(var(--es-cw) * .055) calc(var(--es-cw) * .055) 2px 2px; }
+html[data-ul-trim] .es-dr-pk { border-radius: calc(var(--es-pw) * .055); }
+html[data-ul-trim] #upkeep-card-zoom { border: 0; }
+html[data-ul-trim][data-upkeep-active="true"] [role="dialog"][data-variant="anchored"]:has(img[data-testid="card-img"]) {
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}

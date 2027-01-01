@@ -20,6 +20,7 @@ import {
   generateRepoReadme,
   generateWsSpyJs,
 } from './templates';
+import { loadExtraFiles } from './extras';
 import type { UpkeepConfig } from './types';
 
 export type PackageTarget = 'chrome' | 'firefox' | 'repo';
@@ -105,7 +106,7 @@ async function addIconsToZip(zip: JSZip, prefix = '') {
   }
 }
 
-function addExtensionSources(zip: JSZip, config: UpkeepConfig, prefix = '') {
+async function addExtensionSources(zip: JSZip, config: UpkeepConfig, prefix = '') {
   zip.file(`${prefix}src/content/ws-spy.js`, generateWsSpyJs());
   zip.file(`${prefix}src/content/upkeep.css`, generateContentCss(config));
   zip.file(`${prefix}src/content/upkeep.js`, generateContentJs(config));
@@ -115,6 +116,9 @@ function addExtensionSources(zip: JSZip, config: UpkeepConfig, prefix = '') {
   zip.file(`${prefix}src/options/options.html`, generateOptionsHtml());
   zip.file(`${prefix}src/options/options.css`, generateOptionsCss());
   zip.file(`${prefix}src/options/options.js`, generateOptionsJs(config));
+  for (const { path, content } of await loadExtraFiles()) {
+    zip.file(prefix + path.replace('extension/', ''), content);
+  }
 }
 
 export function auditStoreCompliance(config: UpkeepConfig): {
@@ -191,19 +195,19 @@ export async function downloadExtensionPackage(
 
   if (target === 'chrome') {
     zip.file('manifest.json', generateChromeManifest(config));
-    addExtensionSources(zip, config);
+    await addExtensionSources(zip, config);
     await addIconsToZip(zip);
     filename = `upkeep-chrome-v${config.version}.zip`;
   } else if (target === 'firefox') {
     zip.file('manifest.json', generateFirefoxManifest(config));
-    addExtensionSources(zip, config);
+    await addExtensionSources(zip, config);
     await addIconsToZip(zip);
     filename = `upkeep-firefox-v${config.version}.zip`;
   } else {
     const root = 'Upkeep/';
     zip.file(`${root}extension/manifest.chrome.json`, generateChromeManifest(config));
     zip.file(`${root}extension/manifest.firefox.json`, generateFirefoxManifest(config));
-    addExtensionSources(zip, config, `${root}extension/`);
+    await addExtensionSources(zip, config, `${root}extension/`);
     await addIconsToZip(zip, `${root}extension/`);
     zip.file(`${root}package.json`, generateRepoPackageJson(config));
     zip.file(`${root}scripts/build-extension.mjs`, generateBuildScript());
