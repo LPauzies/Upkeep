@@ -48,6 +48,9 @@
         "src/extra/half-split.js",
         "src/extra/flat-buttons.js",
         "src/extra/embers.js",
+        "src/extra/colorblind.js",
+        "src/extra/themes.js",
+        "src/extra/font.js",
         "src/extra/core.content.js"
       ],
       "run_at": "document_start"

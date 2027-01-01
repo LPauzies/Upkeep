@@ -190,6 +190,25 @@
             <span>Hide the embers in the main menu</span>
             <input type="checkbox" id="ul-hideEmbers" />
           </label>
+          <label class="select-row" for="ul-preset" title="Colors of the whole app: menus, draft, decks, matches and right-click menus">
+            <span>App theme</span>
+            <select id="ul-preset" class="select-input">
+              <option value="endstep">Endstep (original)</option>
+              <option value="mixed">Endstep + Upkeep</option>
+              <option value="custom" hidden>Custom</option>
+            </select>
+          </label>
+          <label class="select-row" for="ul-font">
+            <span>Font</span>
+            <select id="ul-font" class="select-input">
+              <option value="">Default</option>
+              <option value="other">Other…</option>
+            </select>
+          </label>
+          <label class="select-row" id="ul-font-row" for="ul-font-name" hidden>
+            <span>Installed font</span>
+            <input type="text" id="ul-font-name" class="select-input" maxlength="60" spellcheck="false" />
+          </label>
           <label class="select-row" for="select-gy-layout">
             <span>Graveyard</span>
             <select id="select-gy-layout" class="select-input">
@@ -213,7 +232,11 @@
               <option value="high-contrast">High Contrast</option>
             </select>
           </label>
-          <label class="select-row" for="select-theme" title="Interface colors and fonts: Upkeep's own, or Endstep's native ones">
+          <label class="row" title="Menus, draft and decks follow the colorblind mode chosen above">
+            <span>Colorblind mode outside matches too</span>
+            <input type="checkbox" id="ul-colorblindApp" />
+          </label>
+          <label class="select-row" for="select-theme" hidden title="Interface colors and fonts: Upkeep's own, or Endstep's native ones">
             <span>Theme</span>
             <select id="select-theme" class="select-input">
               <option value="upkeep">Upkeep (Slate &amp; Gold)</option>
@@ -229,6 +252,19 @@
           </label>
         </div>
       </div>
+
+      <div class="divider"></div>
+      <div class="section-head">
+        <div class="section-label">App Theme Colors</div>
+        <button type="button" id="ul-reset-site" class="btn-inline" aria-label="Reset app theme colors">Reset</button>
+      </div>
+      <div id="ul-site-colors" class="colors-grid"></div>
+      <div class="divider"></div>
+      <div class="section-head">
+        <div class="section-label">Match Area Colors</div>
+        <button type="button" id="ul-reset-colors" class="btn-inline" aria-label="Reset match area colors">Reset</button>
+      </div>
+      <div id="ul-colors" class="colors-grid"></div>
 
       <div class="divider"></div>
       <div class="section-head">
@@ -426,6 +462,11 @@
     <script src="../extra/half-split.js"></script>
     <script src="../extra/flat-buttons.js"></script>
     <script src="../extra/embers.js"></script>
+    <script src="../extra/colorblind.js"></script>
+    <script src="../extra/themes.js"></script>
+    <script src="../extra/font.js"></script>
     <script src="../extra/core.popup.js"></script>
+    <script src="../extra/themes.popup.js"></script>
+    <script src="../extra/font.popup.js"></script>
   </body>
 </html>
